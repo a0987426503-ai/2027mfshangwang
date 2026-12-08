@@ -1,0 +1,57 @@
+---
+import { siteConfig } from '../lib/docs-store.ts';
+
+interface Props {
+  heading?: string;
+  subheading?: string;
+}
+
+const {
+  heading = '延伸选型索引与同档横向对照',
+  subheading = '继续核对 2027 排行榜、八大场景专题、三梯队评级分组、同档 1v1 对比，或通过 Telegram @swbl1100 提交实测反馈',
+} = Astro.props;
+---
+
+<section class="rounded-lg border border-[#B5DFE6] bg-[#E9F6F8]/65 p-5">
+  <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <div class="space-y-1">
+      <h2 class="text-base font-bold text-[#1A232D]">{heading}</h2>
+      <p class="text-xs text-[#465666]">{subheading}</p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <a
+        href="/ranking/"
+        class="inline-flex items-center rounded-md bg-[#0B7A8C] px-3.5 py-2 font-bold text-white whitespace-nowrap transition-colors hover:bg-[#075C6B]"
+      >
+        查看 2027 排行 →
+      </a>
+      <a
+        href="/recommend/"
+        class="inline-flex items-center rounded-md border border-[#B5DFE6] bg-white px-3.5 py-2 font-bold text-[#075C6B] whitespace-nowrap transition-colors hover:border-[#0B7A8C]"
+      >
+        场景专题推荐
+      </a>
+      <a
+        href="/tier-list/"
+        class="inline-flex items-center rounded-md border border-[#B5DFE6] bg-white px-3.5 py-2 font-bold text-[#075C6B] whitespace-nowrap transition-colors hover:border-[#0B7A8C]"
+      >
+        三梯队评级
+      </a>
+      <a
+        href="/compare/"
+        class="inline-flex items-center rounded-md border border-[#DCE3EA] bg-white px-3.5 py-2 font-bold text-[#1A232D] whitespace-nowrap transition-colors hover:border-[#0B7A8C] hover:text-[#0B7A8C]"
+      >
+        1v1 对比
+      </a>
+      <a
+        href={siteConfig.telegram.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center rounded-md border border-[#C2D7EC] bg-[#EDF4FA] px-3.5 py-2 font-mono font-bold text-[#1B5079] whitespace-nowrap transition-colors hover:bg-[#246A9E] hover:text-white"
+      >
+        TG 反馈 {siteConfig.telegram.handle}
+      </a>
+    </div>
+  </div>
+</section>

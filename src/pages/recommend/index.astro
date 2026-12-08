@@ -1,0 +1,75 @@
+---
+import NextActionBox from '../../components/NextActionBox.astro';
+import NoticeDisclosurePanel from '../../components/NoticeDisclosurePanel.astro';
+import DocShell from '../../layouts/DocShell.astro';
+import { rawTopics, siteConfig } from '../../lib/docs-store.ts';
+import { getShortTopicLabel } from '../../lib/docs-format.ts';
+import { getTopicProviders } from '../../lib/evaluation-engine.ts';
+
+const pageTitle = `2027 机场推荐八大场景专题：按低门槛月付、专线、年付、大流量与协议选型 · ${siteConfig.site_name}`;
+const pageDescription =
+  '2027 魔法上网八大用网场景机场推荐专题聚合：涵盖便宜月付、月重置年付、IEPL/IPLC 专线、不限时流量包、4K 大流量、老牌稳健、Trojan 协议与主备双线容灾。';
+---
+
+<DocShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/recommend/"
+  breadcrumbs={[
+    { label: siteConfig.ui_meta.nav_home_label, href: '/' },
+    { label: '场景专题' },
+  ]}
+>
+  <section class="rounded-lg border border-[#DCE3EA] border-t-[3px] border-t-[#0B7A8C] bg-white p-6 space-y-3">
+    <span class="rounded border border-[#B5DFE6] bg-[#E9F6F8] px-2.5 py-0.5 font-mono text-xs font-bold text-[#075C6B] whitespace-nowrap">
+      8 SCENARIO TOPICS · 2027
+    </span>
+    <h1 class="text-2xl font-extrabold text-[#1A232D] sm:text-3xl">
+      2027 机场推荐八大高频场景专题选型指南
+    </h1>
+    <p class="text-sm leading-relaxed text-[#465666]">
+      针对不同预算区间、流量周期、宽带兼容及工作流需求拆分八大专题榜单，每个专题均以第一梯队标杆环球梯作为基准对照。
+    </p>
+  </section>
+
+  <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {rawTopics.map((topic, idx) => {
+      const list = getTopicProviders(topic.slug);
+      return (
+        <article class="flex flex-col justify-between gap-4 rounded-lg border border-[#DCE3EA] bg-white p-5 transition-colors hover:border-[#0B7A8C]">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-mono font-bold text-[#0B7A8C] whitespace-nowrap">TOPIC 0{idx + 1}</span>
+              <span class="rounded bg-[#EEF2F6] px-2 py-0.5 font-mono text-[10px] font-bold text-[#465666] whitespace-nowrap">
+                收录 {list.length} 家
+              </span>
+            </div>
+            <h2 class="text-base font-extrabold text-[#1A232D]">
+              <a href={`/recommend/${topic.slug}/`} class="hover:text-[#0B7A8C]">
+                {getShortTopicLabel(topic.slug, topic.title)}
+              </a>
+            </h2>
+            <p class="text-xs leading-relaxed text-[#465666]">{topic.summary}</p>
+            <div class="flex flex-wrap gap-1 pt-1">
+              {topic.target_keywords.map((kw) => (
+                <span class="rounded border border-[#DCE3EA] bg-[#F6F8FA] px-2 py-0.5 text-[10px] text-[#465666] whitespace-nowrap">
+                  {kw}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <a
+            href={`/recommend/${topic.slug}/`}
+            class="inline-flex items-center justify-center rounded-md bg-[#E9F6F8] border border-[#B5DFE6] py-2 text-xs font-bold text-[#075C6B] whitespace-nowrap transition-colors hover:bg-[#0B7A8C] hover:text-white"
+          >
+            查看本专题排行 →
+          </a>
+        </article>
+      );
+    })}
+  </section>
+
+  <NextActionBox />
+  <NoticeDisclosurePanel />
+</DocShell>

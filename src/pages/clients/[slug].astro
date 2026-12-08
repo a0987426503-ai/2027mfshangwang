@@ -1,0 +1,56 @@
+---
+import DocArticleView from '../../components/DocArticleView.astro';
+import DocShell from '../../layouts/DocShell.astro';
+import { clientManuals, siteConfig } from '../../lib/docs-store.ts';
+import { getSiteOrigin } from '../../lib/site-origin.ts';
+import type { GuideArticleDoc } from '../../types/docs.ts';
+
+export function getStaticPaths() {
+  return clientManuals.map((doc) => ({
+    params: { slug: doc.slug },
+    props: { doc },
+  }));
+}
+
+interface Props {
+  doc: GuideArticleDoc;
+}
+
+const { doc } = Astro.props;
+const origin = getSiteOrigin().replace(/\/$/, '');
+const relatedDocs = clientManuals
+  .filter((d) => d.slug !== doc.slug)
+  .slice(0, 4)
+  .map((d) => ({ title: d.title, href: `/clients/${d.slug}/`, category: d.category }));
+
+const schemas = [
+  {
+    '@type': 'TechArticle',
+    headline: doc.title,
+    description: doc.summary,
+    dateModified: doc.updated_at,
+    mainEntityOfPage: `${origin}/clients/${doc.slug}/`,
+  },
+];
+---
+
+<DocShell
+  title={`${doc.title} · ${siteConfig.site_name}`}
+  description={doc.summary}
+  canonicalPath={`/clients/${doc.slug}/`}
+  ogType="article"
+  breadcrumbs={[
+    { label: siteConfig.ui_meta.nav_home_label, href: '/' },
+    { label: '客户端文档', href: '/clients/' },
+    { label: doc.category },
+  ]}
+  schemas={schemas}
+>
+  <DocArticleView
+    doc={doc}
+    groupLabel="客户端调优文档"
+    backHref="/clients/"
+    backLabel="客户端目录"
+    relatedDocs={relatedDocs}
+  />
+</DocShell>

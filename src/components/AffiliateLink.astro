@@ -1,0 +1,21 @@
+---
+interface Props {
+  href: string;
+  label?: string;
+  class?: string;
+  title?: string;
+}
+
+const { href, label = '前往官网', class: className = '', title } = Astro.props;
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel="nofollow sponsored noopener noreferrer"
+  data-affiliate-direct="true"
+  title={title}
+  class={`inline-flex items-center justify-center gap-1 whitespace-nowrap ${className}`}
+>
+  <slot>{label}</slot>
+</a>

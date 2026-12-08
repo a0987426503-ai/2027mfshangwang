@@ -1,0 +1,65 @@
+---
+import NextActionBox from '../../components/NextActionBox.astro';
+import NoticeDisclosurePanel from '../../components/NoticeDisclosurePanel.astro';
+import DocShell from '../../layouts/DocShell.astro';
+import { siteConfig } from '../../lib/docs-store.ts';
+
+const pageTitle = `中立评测口径与合规使用声明 · ${siteConfig.site_name}`;
+const pageDescription =
+  '2027魔法上网关于公开资费客观采集、直连合作披露与依法合规使用跨境网络加速工具的正式声明。';
+---
+
+<DocShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/disclaimer/"
+  breadcrumbs={[
+    { label: siteConfig.ui_meta.nav_home_label, href: '/' },
+    { label: '合规声明' },
+  ]}
+>
+  <section class="rounded-lg border border-[#DCE3EA] border-t-[3px] border-t-[#0B7A8C] bg-white p-6 space-y-3">
+    <span class="rounded border border-[#B5DFE6] bg-[#E9F6F8] px-2.5 py-0.5 font-mono text-xs font-bold text-[#075C6B] whitespace-nowrap">
+      DISCLAIMER · 2027
+    </span>
+    <h1 class="text-2xl font-extrabold text-[#1A232D] sm:text-3xl">
+      中立评测口径与合规使用声明
+    </h1>
+    <p class="text-sm leading-relaxed text-[#465666]">
+      明确本站信息采集边界、推广合作标识披露与读者依法合规使用说明。
+    </p>
+  </section>
+
+  <section class="rounded-lg border border-[#DCE3EA] bg-white p-6 space-y-4 text-xs leading-relaxed text-[#465666] sm:text-sm">
+    <div class="space-y-1.5">
+      <h2 class="text-base font-bold text-[#1A232D]">1. 客观中立核验说明</h2>
+      <p>{siteConfig.disclosure.neutrality_statement}</p>
+    </div>
+    <div class="space-y-1.5">
+      <h2 class="text-base font-bold text-[#1A232D]">2. 直链推广合作披露</h2>
+      <p>{siteConfig.disclosure.affiliate_disclosure}</p>
+    </div>
+    <div class="space-y-1.5">
+      <h2 class="text-base font-bold text-[#1A232D]">3. 合规边界与试线提醒</h2>
+      <p>{siteConfig.disclosure.risk_warning}</p>
+    </div>
+    <div class="space-y-1.5">
+      <h2 class="text-base font-bold text-[#1A232D]">4. 免责声明与联络途径</h2>
+      <p>{siteConfig.disclosure.footer_disclaimer}</p>
+      <p>
+        反馈纠偏联系 Telegram：
+        <a
+          href={siteConfig.telegram.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-mono font-bold text-[#0B7A8C] whitespace-nowrap hover:underline"
+        >
+          {siteConfig.telegram.handle}
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <NextActionBox />
+  <NoticeDisclosurePanel />
+</DocShell>

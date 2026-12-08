@@ -1,0 +1,56 @@
+---
+import DocArticleView from '../../components/DocArticleView.astro';
+import DocShell from '../../layouts/DocShell.astro';
+import { issueManuals, siteConfig } from '../../lib/docs-store.ts';
+import { getSiteOrigin } from '../../lib/site-origin.ts';
+import type { GuideArticleDoc } from '../../types/docs.ts';
+
+export function getStaticPaths() {
+  return issueManuals.map((doc) => ({
+    params: { slug: doc.slug },
+    props: { doc },
+  }));
+}
+
+interface Props {
+  doc: GuideArticleDoc;
+}
+
+const { doc } = Astro.props;
+const origin = getSiteOrigin().replace(/\/$/, '');
+const relatedDocs = issueManuals
+  .filter((d) => d.slug !== doc.slug)
+  .slice(0, 4)
+  .map((d) => ({ title: d.title, href: `/issues/${d.slug}/`, category: d.category }));
+
+const schemas = [
+  {
+    '@type': 'TechArticle',
+    headline: doc.title,
+    description: doc.summary,
+    dateModified: doc.updated_at,
+    mainEntityOfPage: `${origin}/issues/${doc.slug}/`,
+  },
+];
+---
+
+<DocShell
+  title={`${doc.title} · ${siteConfig.site_name}`}
+  description={doc.summary}
+  canonicalPath={`/issues/${doc.slug}/`}
+  ogType="article"
+  breadcrumbs={[
+    { label: siteConfig.ui_meta.nav_home_label, href: '/' },
+    { label: '故障排查手册', href: '/issues/' },
+    { label: doc.category },
+  ]}
+  schemas={schemas}
+>
+  <DocArticleView
+    doc={doc}
+    groupLabel="故障排查手册"
+    backHref="/issues/"
+    backLabel="排障目录"
+    relatedDocs={relatedDocs}
+  />
+</DocShell>

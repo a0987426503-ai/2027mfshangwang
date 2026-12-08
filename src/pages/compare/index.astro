@@ -1,0 +1,60 @@
+---
+import NextActionBox from '../../components/NextActionBox.astro';
+import NoticeDisclosurePanel from '../../components/NoticeDisclosurePanel.astro';
+import DocShell from '../../layouts/DocShell.astro';
+import { siteConfig } from '../../lib/docs-store.ts';
+import { formatYuan } from '../../lib/docs-format.ts';
+import { getComparePairs } from '../../lib/evaluation-engine.ts';
+
+const pairs = getComparePairs();
+const pageTitle = `2027 稳定高速机场推荐 1v1 横向对比中心：主力 6 强全维参数对决 · ${siteConfig.site_name}`;
+const pageDescription = `汇集 2027 稳定机场推荐主力 6 强全排列 ${pairs.length} 组 1v1 横向对比报告，清晰对照月付试错门槛、年付月均支出、专线架构、协议栈与优惠码差异。`;
+---
+
+<DocShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/compare/"
+  breadcrumbs={[
+    { label: siteConfig.ui_meta.nav_home_label, href: '/' },
+    { label: '1v1 横向对比' },
+  ]}
+>
+  <section class="rounded-lg border border-[#DCE3EA] border-t-[3px] border-t-[#0B7A8C] bg-white p-6 space-y-3">
+    <span class="rounded border border-[#B5DFE6] bg-[#E9F6F8] px-2.5 py-0.5 font-mono text-xs font-bold text-[#075C6B] whitespace-nowrap">
+      1v1 MATCHUPS · {pairs.length} 组
+    </span>
+    <h1 class="text-2xl font-extrabold text-[#1A232D] sm:text-3xl">
+      2027 稳定高速专线机场 1v1 横向对比中心（主力 6 强全部 {pairs.length} 组）
+    </h1>
+    <p class="text-sm leading-relaxed text-[#465666]">
+      从入门月付价格、每 GB 边际成本、按月重置年付优惠、IEPL 专线底座及上线年份五大硬指标出发，助您在一线主力梯队间做出清晰取舍。
+    </p>
+  </section>
+
+  <section class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+    {pairs.map((pair, idx) => (
+      <a
+        href={`/compare/${pair.pairSlug}/`}
+        class="flex flex-col justify-between gap-3 rounded-lg border border-[#DCE3EA] bg-white p-4 text-xs transition-colors hover:border-[#0B7A8C]"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-mono text-[10px] font-bold text-[#0B7A8C] whitespace-nowrap">VS-{String(idx + 1).padStart(2, '0')}</span>
+          <span class="font-mono text-[10px] text-[#697B8C] whitespace-nowrap">第一梯队对决</span>
+        </div>
+        <div class="text-base font-extrabold text-[#1A232D]">
+          #{pair.left.effectiveRank} {pair.left.provider.name} vs #{pair.right.effectiveRank} {pair.right.provider.name}
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-[#465666]">
+          <span class="font-mono whitespace-nowrap">
+            {formatYuan(pair.left.entryMonthlyPrice)} vs {formatYuan(pair.right.entryMonthlyPrice)}
+          </span>
+          <span class="font-bold text-[#0B7A8C] whitespace-nowrap">进入对比 →</span>
+        </div>
+      </a>
+    ))}
+  </section>
+
+  <NextActionBox />
+  <NoticeDisclosurePanel />
+</DocShell>

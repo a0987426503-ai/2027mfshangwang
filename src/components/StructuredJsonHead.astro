@@ -1,0 +1,42 @@
+---
+import type { BreadcrumbItem, JsonLdRecord } from '../types/docs.ts';
+import { getSiteOrigin } from '../lib/site-origin.ts';
+
+interface Props {
+  breadcrumbs?: BreadcrumbItem[];
+  schemas?: JsonLdRecord[];
+  pageUrl: string;
+}
+
+const { breadcrumbs = [], schemas = [], pageUrl } = Astro.props;
+const origin = getSiteOrigin().replace(/\/$/, '');
+
+const graphItems: JsonLdRecord[] = [];
+
+if (breadcrumbs.length > 0) {
+  graphItems.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((b, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: b.label,
+      ...(b.href ? { item: `${origin}${b.href}` } : { item: pageUrl }),
+    })),
+  });
+}
+
+for (const item of schemas) {
+  const { ['@context']: _ignored, ...rest } = item;
+  graphItems.push(rest);
+}
+
+const payload =
+  graphItems.length > 0
+    ? JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': graphItems,
+      })
+    : null;
+---
+
+{payload && <script type="application/ld+json" set:html={payload} />}

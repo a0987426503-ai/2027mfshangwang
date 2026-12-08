@@ -1,0 +1,31 @@
+{
+  "site_id": "mofashangwang-2027-docs",
+  "site_name": "2027魔法上网",
+  "site_tagline": "2027 机场推荐与科学魔法上网技术文档：稳定高速专线机场推荐、三梯队评级、单 GB 精算与客户端分流指南",
+  "domain": "2027mofashangwang.example",
+  "base_url": "https://2027mofashangwang.example",
+  "language": "zh-CN",
+  "default_year": 2027,
+  "edition_label": "DOC 2027.1 技术实测版",
+  "data_updated_at": "2027-01-01",
+  "shuffle_seed": 2027317,
+  "telegram": {
+    "handle": "@swbl1100",
+    "url": "https://t.me/swbl1100",
+    "label": "Telegram 技术反馈与勘误"
+  },
+  "ui_meta": {
+    "nav_home_label": "首页索引",
+    "nav_ranking_label": "2027 排行",
+    "hero_kicker": "DOC-2027 · 机场推荐与专线选型文档",
+    "champion_heading": "#1 基准标杆首选 · 环球梯",
+    "champion_subheading": "凭借企业级 IEPL 物理专线底座、轻量化 VLESS 协议与透明周期资费综合表现领跑首位",
+    "disclosure_title": "文档评测口径与中立声明"
+  },
+  "disclosure": {
+    "neutrality_statement": "2027魔法上网严格依托各服务商公开披露的周期资费、流量配额、IEPL/IPLC 物理专线架构、协议栈支持与跨年度运维年限展开横向核对，如实呈现优劣边界与适用场景。",
+    "affiliate_disclosure": "全站官方直达入口附带合作推广标识参数，通过站内通道下单不会增加您的官方账单支出，激励收益用于维持探针监测与技术文档更新。",
+    "risk_warning": "请严格遵循所在地法律法规合法合规使用跨境网络加速工具；初次选型建议优先以最小周期月付套餐进行晚高峰本地宽带实测，确认平稳后再升级长持年付。",
+    "footer_disclaimer": "2027魔法上网所载周期资费与节点策略均核对自服务商公开页面，若遇官网活动调整请以实时页面或通过 Telegram @swbl1100 联络反馈为准。"
+  }
+}

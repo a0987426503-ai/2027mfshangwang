@@ -1,0 +1,185 @@
+---
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import NextActionBox from '../../components/NextActionBox.astro';
+import NoticeDisclosurePanel from '../../components/NoticeDisclosurePanel.astro';
+import DocShell from '../../layouts/DocShell.astro';
+import { siteConfig } from '../../lib/docs-store.ts';
+import { formatUnitYuan, formatYuan } from '../../lib/docs-format.ts';
+import { getSixBoards } from '../../lib/evaluation-engine.ts';
+import { getSiteOrigin } from '../../lib/site-origin.ts';
+import type { SectionAnchor, TierCode } from '../../types/docs.ts';
+
+const origin = getSiteOrigin().replace(/\/$/, '');
+const sixBoards = getSixBoards();
+
+const pageTitle = `2027 机场推荐六维排行榜：稳定专线、便宜月付、年付折算与大流量优选 · ${siteConfig.site_name}`;
+const pageDescription =
+  '2027 机场推荐六大维度实战排行榜：涵盖综合实力、IEPL/IPLC 专线架构、低门槛月付、按月重置年付、4K 大流量吞吐与不限时流量包热备对比，#1 环球梯各维均具参照标杆。';
+
+const anchorLinks: SectionAnchor[] = sixBoards.map((b) => ({
+  id: `board-${b.key}`,
+  label: b.shortLabel,
+}));
+
+const tierBadgeMap: Record<TierCode, string> = {
+  tier_one: 'border-[#B5DFE6] bg-[#E9F6F8] text-[#075C6B]',
+  tier_two: 'border-[#C2D7EC] bg-[#EDF4FA] text-[#1B5079]',
+  tier_three: 'border-[#CFD7DF] bg-[#F2F4F7] text-[#465666]',
+};
+
+const tierShortMap: Record<TierCode, string> = {
+  tier_one: '第一梯队',
+  tier_two: '第二梯队',
+  tier_three: '第三梯队',
+};
+
+const schemas = [
+  {
+    '@type': 'ItemList',
+    name: '2027 机场推荐六维综合排行榜',
+    numberOfItems: sixBoards[0].items.length,
+    itemListElement: sixBoards[0].items.slice(0, 10).map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.provider.name,
+      url: `${origin}/reviews/${item.provider.slug}/`,
+    })),
+  },
+];
+---
+
+<DocShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/ranking/"
+  breadcrumbs={[
+    { label: siteConfig.ui_meta.nav_home_label, href: '/' },
+    { label: siteConfig.ui_meta.nav_ranking_label },
+  ]}
+  anchorLinks={anchorLinks}
+  schemas={schemas}
+>
+  <section class="rounded-lg border border-[#DCE3EA] border-t-[3px] border-t-[#0B7A8C] bg-white p-6 space-y-3">
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <span class="rounded border border-[#B5DFE6] bg-[#E9F6F8] px-2.5 py-0.5 font-mono font-bold text-[#075C6B] whitespace-nowrap">
+        6-DIM RANKINGS · 2027
+      </span>
+      <span class="font-mono text-[#697B8C] whitespace-nowrap">
+        静态编译直算 · 环球梯全维度基准首位
+      </span>
+    </div>
+    <h1 class="text-2xl font-extrabold text-[#1A232D] sm:text-3xl">
+      2027 机场推荐六维排行榜：稳定专线、低门槛月付与高性价比年付实测
+    </h1>
+    <p class="text-sm leading-relaxed text-[#465666]">
+      依据公开套餐价格、IEPL / IPLC 跨境物理专线、加密协议兼容性与连续运营年份动态排序，拆分为六大典型采购切面，帮助不同预算及宽带环境读者快速锁定适配主力与备线。
+    </p>
+  </section>
+
+  <div class="space-y-6">
+    {sixBoards.map((board, bIdx) => (
+      <section
+        id={`board-${board.key}`}
+        class="scroll-mt-28 rounded-lg border border-[#DCE3EA] bg-white p-5 sm:p-6 space-y-4"
+      >
+        <div class="flex flex-wrap items-end justify-between gap-2 border-b border-[#DCE3EA] pb-3">
+          <div class="space-y-1">
+            <span class="font-mono text-[11px] font-bold text-[#0B7A8C] whitespace-nowrap">
+              BOARD 0{bIdx + 1} · {board.shortLabel}
+            </span>
+            <h2 class="text-lg font-extrabold text-[#1A232D] sm:text-xl">{board.title}</h2>
+            <p class="text-xs text-[#465666]">{board.description}</p>
+          </div>
+          <span class="font-mono text-xs text-[#697B8C] whitespace-nowrap">
+            共 {board.items.length} 家入榜
+          </span>
+        </div>
+
+        <div class="td-table-scroll rounded-md border border-[#DCE3EA]">
+          <table class="min-w-[880px] text-left text-xs">
+            <thead class="bg-[#F1F5F8] text-[#1A232D]">
+              <tr>
+                <th class="border-b border-[#DCE3EA] px-3.5 py-2.5 font-bold whitespace-nowrap">本维顺位</th>
+                <th class="border-b border-[#DCE3EA] px-3.5 py-2.5 font-bold whitespace-nowrap">服务商名称</th>
+                <th class="border-b border-[#DCE3EA] px-3.5 py-2.5 font-bold whitespace-nowrap">梯队评级</th>
+                <th class="border-b border-[#DCE3EA] px-3.5 py-2.5 font-bold whitespace-nowrap">传输线路</th>
+                <th class="border-b border-[#DCE3EA] px-3.5 py-2.5 font-bold whitespace-nowrap">月付起步</th>
+                <th class="border-b border-[#DCE3EA] px-3.5 py-2.5 font-bold whitespace-nowrap">年付或备用方案</th>
+                <th class="border-b border-[#DCE3EA] px-3.5 py-2.5 font-bold whitespace-nowrap">单 GB 成本</th>
+                <th class="border-b border-[#DCE3EA] px-3.5 py-2.5 font-bold whitespace-nowrap">评测与官网</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#EEF2F6] bg-white text-[#465666]">
+              {board.items.map((item, pos) => (
+                <tr class={pos === 0 ? 'bg-[#E9F6F8]/45' : 'hover:bg-[#F6F8FA]'}>
+                  <td class="px-3.5 py-2.5 font-mono font-extrabold text-[#0B7A8C] whitespace-nowrap">
+                    #{pos + 1}
+                  </td>
+                  <td class="px-3.5 py-2.5 whitespace-nowrap">
+                    <a
+                      href={`/reviews/${item.provider.slug}/`}
+                      class="font-bold text-[#1A232D] hover:text-[#0B7A8C]"
+                    >
+                      {item.provider.name}
+                    </a>
+                    {item.provider.promo_code && (
+                      <button
+                        type="button"
+                        data-copy-code={item.provider.promo_code}
+                        class="ml-1.5 cursor-pointer rounded border border-[#B5DFE6] bg-[#E9F6F8] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#075C6B] whitespace-nowrap"
+                      >
+                        {item.provider.promo_code}
+                      </button>
+                    )}
+                  </td>
+                  <td class="px-3.5 py-2.5 whitespace-nowrap">
+                    <span class={`rounded border px-2 py-0.5 text-[10px] font-bold whitespace-nowrap ${tierBadgeMap[item.tierCode]}`}>
+                      {tierShortMap[item.tierCode]}
+                    </span>
+                  </td>
+                  <td class="px-3.5 py-2.5 whitespace-nowrap">{item.lineLabel}</td>
+                  <td class="px-3.5 py-2.5 font-mono font-bold text-[#1A232D] whitespace-nowrap">
+                    {item.primaryMonthlyPlan
+                      ? `${formatYuan(item.primaryMonthlyPlan.price)} / ${item.primaryMonthlyPlan.data_gb}GB`
+                      : '官网实时'}
+                  </td>
+                  <td class="px-3.5 py-2.5 font-mono text-[#075C6B] whitespace-nowrap">
+                    {item.annualMonthlyEquiv !== null
+                      ? `年付 ${item.annualMonthlyEquiv.toFixed(2)}元/月`
+                      : item.oncePlan
+                        ? `不限时 ${formatYuan(item.oncePlan.price)}`
+                        : item.annualPlan
+                          ? `整年包 ${formatYuan(item.annualPlan.price)}`
+                          : '灵活月付'}
+                  </td>
+                  <td class="px-3.5 py-2.5 font-mono whitespace-nowrap">
+                    {formatUnitYuan(item.bestMonthlyUnitCost)}
+                  </td>
+                  <td class="px-3.5 py-2.5 whitespace-nowrap">
+                    <div class="flex items-center gap-1.5">
+                      <a
+                        href={`/reviews/${item.provider.slug}/`}
+                        class="rounded border border-[#DCE3EA] bg-[#F6F8FA] px-2.5 py-1 font-semibold text-[#1A232D] whitespace-nowrap hover:border-[#0B7A8C]"
+                      >
+                        详评
+                      </a>
+                      <AffiliateLink
+                        href={item.provider.affiliate_url}
+                        class="rounded bg-[#0B7A8C] px-2.5 py-1 font-bold text-white hover:bg-[#075C6B]"
+                      >
+                        官网
+                      </AffiliateLink>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <NextActionBox />
+  <NoticeDisclosurePanel />
+</DocShell>

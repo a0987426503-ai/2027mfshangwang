@@ -1,0 +1,80 @@
+---
+import NextActionBox from '../../components/NextActionBox.astro';
+import NoticeDisclosurePanel from '../../components/NoticeDisclosurePanel.astro';
+import DocShell from '../../layouts/DocShell.astro';
+import { siteConfig } from '../../lib/docs-store.ts';
+import { championEntry } from '../../lib/evaluation-engine.ts';
+
+const pageTitle = `2027 魔法上网评测评分算法与三梯队定档口径说明 · ${siteConfig.site_name}`;
+const pageDescription =
+  '公开透明解释 2027 稳定机场推荐四维评分公式（物理专线 34%、现代协议 26%、跨年运维 22%、定价透明度 18%）、单 GB 成本核算规范与三梯队分层依据。';
+---
+
+<DocShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/methodology/"
+  breadcrumbs={[
+    { label: siteConfig.ui_meta.nav_home_label, href: '/' },
+    { label: '评分算法与口径' },
+  ]}
+>
+  <section class="rounded-lg border border-[#DCE3EA] border-t-[3px] border-t-[#0B7A8C] bg-white p-6 space-y-3">
+    <span class="rounded border border-[#B5DFE6] bg-[#E9F6F8] px-2.5 py-0.5 font-mono text-xs font-bold text-[#075C6B] whitespace-nowrap">
+      METHODOLOGY · 2027
+    </span>
+    <h1 class="text-2xl font-extrabold text-[#1A232D] sm:text-3xl">
+      2027 魔法上网评测评分算法与三梯队定档口径说明
+    </h1>
+    <p class="text-sm leading-relaxed text-[#465666]">
+      全站所有得分、单价折算与梯队归属均在静态构建阶段依据同一数据源自动计算，杜绝人工主观跑分与黑箱排序。
+    </p>
+  </section>
+
+  <section class="grid gap-4 md:grid-cols-2">
+    <div class="rounded-lg border border-[#DCE3EA] bg-white p-5 space-y-3">
+      <h2 class="text-base font-extrabold text-[#1A232D]">一、四维加权百分制核算公式</h2>
+      <ul class="space-y-2 text-xs leading-relaxed text-[#465666]">
+        <li><strong class="text-[#075C6B]">1. 专线物理底座（34%）</strong>：识别是否采用企业级 IEPL / IPLC 跨境物理专线或叠加 BGP 多线智能接入。</li>
+        <li><strong class="text-[#1B5079]">2. 现代协议栈兼容（26%）</strong>：考核轻量化 VLESS、Trojan 以及多协议冗余配置支持程度。</li>
+        <li><strong class="text-[#075C6B]">3. 跨年度交付跨度（22%）</strong>：依据公开连续运营起始年份，评估周期交付稳健性。</li>
+        <li><strong class="text-[#1B5079]">4. 资费与优惠透明度（18%）</strong>：考核入门月付、年付周期及优惠码公开披露完整度。</li>
+      </ul>
+    </div>
+
+    <div class="rounded-lg border border-[#DCE3EA] bg-white p-5 space-y-3">
+      <h2 class="text-base font-extrabold text-[#1A232D]">二、#1 基准标杆计算算例（{championEntry.provider.name}）</h2>
+      <p class="text-xs leading-relaxed text-[#465666]">
+        当前以 #{championEntry.effectiveRank} {championEntry.provider.name} 为全站总分基准（{championEntry.scoreTotal} / 100 分）：
+      </p>
+      <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <div class="rounded border border-[#DCE3EA] bg-[#F6F8FA] p-2.5">
+          <div class="text-[#697B8C]">专线分 (34%)</div>
+          <div class="font-mono font-bold text-[#0B7A8C]">{championEntry.scoreBreakdown.lineScore} 分</div>
+        </div>
+        <div class="rounded border border-[#DCE3EA] bg-[#F6F8FA] p-2.5">
+          <div class="text-[#697B8C]">协议分 (26%)</div>
+          <div class="font-mono font-bold text-[#246A9E]">{championEntry.scoreBreakdown.protocolScore} 分</div>
+        </div>
+        <div class="rounded border border-[#DCE3EA] bg-[#F6F8FA] p-2.5">
+          <div class="text-[#697B8C]">年限分 (22%)</div>
+          <div class="font-mono font-bold text-[#0B7A8C]">{championEntry.scoreBreakdown.longevityScore} 分</div>
+        </div>
+        <div class="rounded border border-[#DCE3EA] bg-[#F6F8FA] p-2.5">
+          <div class="text-[#697B8C]">透明分 (18%)</div>
+          <div class="font-mono font-bold text-[#246A9E]">{championEntry.scoreBreakdown.transparencyScore} 分</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rounded-lg border border-[#DCE3EA] bg-white p-5 space-y-3">
+    <h2 class="text-base font-extrabold text-[#1A232D]">三、单 GB 成本折算规范与直链原则</h2>
+    <p class="text-xs leading-relaxed text-[#465666]">
+      本站严格区分“按月定时重置型年付”与“整年固定总量年付”：月重置年付全年总量按单月配额乘以 12 核算，整年固定总量年付按总价直接除以标明总量计算；一次性不限时流量包仅统计单 GB 买断单价。全站所有官网直达入口均完整保留目标 URL、Hash 路由与优惠参数，不经由任何站内跳转中转。
+    </p>
+  </section>
+
+  <NextActionBox />
+  <NoticeDisclosurePanel />
+</DocShell>

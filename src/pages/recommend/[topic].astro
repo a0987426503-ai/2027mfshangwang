@@ -1,0 +1,159 @@
+---
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import NextActionBox from '../../components/NextActionBox.astro';
+import NoticeDisclosurePanel from '../../components/NoticeDisclosurePanel.astro';
+import DocShell from '../../layouts/DocShell.astro';
+import { rawTopics, siteConfig } from '../../lib/docs-store.ts';
+import { formatUnitYuan, formatYuan, getShortTopicLabel } from '../../lib/docs-format.ts';
+import { getTopicProviders } from '../../lib/evaluation-engine.ts';
+import { getSiteOrigin } from '../../lib/site-origin.ts';
+import type { TopicRecord } from '../../types/docs.ts';
+
+export function getStaticPaths() {
+  return rawTopics.map((topic) => ({
+    params: { topic: topic.slug },
+    props: { topic },
+  }));
+}
+
+interface Props {
+  topic: TopicRecord;
+}
+
+const { topic } = Astro.props;
+const origin = getSiteOrigin().replace(/\/$/, '');
+const list = getTopicProviders(topic.slug);
+const shortLabel = getShortTopicLabel(topic.slug, topic.title);
+const otherTopics = rawTopics.filter((t) => t.slug !== topic.slug);
+
+const schemas = [
+  {
+    '@type': 'ItemList',
+    name: topic.title,
+    numberOfItems: list.length,
+    itemListElement: list.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.provider.name,
+      url: `${origin}/reviews/${item.provider.slug}/`,
+    })),
+  },
+];
+---
+
+<DocShell
+  title={`${topic.title} · ${siteConfig.site_name}`}
+  description={topic.summary}
+  canonicalPath={`/recommend/${topic.slug}/`}
+  breadcrumbs={[
+    { label: siteConfig.ui_meta.nav_home_label, href: '/' },
+    { label: '场景专题', href: '/recommend/' },
+    { label: shortLabel },
+  ]}
+  schemas={schemas}
+>
+  <section class="rounded-lg border border-[#DCE3EA] border-t-[3px] border-t-[#0B7A8C] bg-white p-6 space-y-4">
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <span class="rounded border border-[#B5DFE6] bg-[#E9F6F8] px-2.5 py-0.5 font-mono font-bold text-[#075C6B] whitespace-nowrap">
+        专题精选 · {shortLabel}
+      </span>
+      <span class="font-mono text-[#697B8C] whitespace-nowrap">
+        共入选 {list.length} 家 · 更新 {topic.updated_at}
+      </span>
+    </div>
+    <h1 class="text-2xl font-extrabold text-[#1A232D] sm:text-3xl">{topic.title}</h1>
+    <p class="text-sm leading-relaxed text-[#465666]">{topic.summary}</p>
+    <div class="flex flex-wrap gap-1.5">
+      {topic.target_keywords.map((kw) => (
+        <span class="rounded border border-[#DCE3EA] bg-[#F6F8FA] px-2.5 py-0.5 text-[11px] font-medium text-[#465666] whitespace-nowrap">
+          # {kw}
+        </span>
+      ))}
+    </div>
+  </section>
+
+  <section class="rounded-lg border border-[#DCE3EA] bg-white p-5">
+    <div class="td-table-scroll rounded-md border border-[#DCE3EA]">
+      <table class="min-w-[820px] text-left text-xs">
+        <thead class="bg-[#F1F5F8] text-[#1A232D]">
+          <tr>
+            <th class="border-b border-[#DCE3EA] px-3.5 py-3 font-bold whitespace-nowrap">专题顺位</th>
+            <th class="border-b border-[#DCE3EA] px-3.5 py-3 font-bold whitespace-nowrap">服务商名称</th>
+            <th class="border-b border-[#DCE3EA] px-3.5 py-3 font-bold whitespace-nowrap">线路架构</th>
+            <th class="border-b border-[#DCE3EA] px-3.5 py-3 font-bold whitespace-nowrap">协议栈</th>
+            <th class="border-b border-[#DCE3EA] px-3.5 py-3 font-bold whitespace-nowrap">月付门槛</th>
+            <th class="border-b border-[#DCE3EA] px-3.5 py-3 font-bold whitespace-nowrap">单 GB 起</th>
+            <th class="border-b border-[#DCE3EA] px-3.5 py-3 font-bold whitespace-nowrap">优惠码</th>
+            <th class="border-b border-[#DCE3EA] px-3.5 py-3 font-bold whitespace-nowrap">评测与直达</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#EEF2F6] text-[#465666]">
+          {list.map((item, idx) => (
+            <tr class={idx === 0 ? 'bg-[#E9F6F8]/45' : 'hover:bg-[#F6F8FA]'}>
+              <td class="px-3.5 py-3 font-mono font-extrabold text-[#0B7A8C] whitespace-nowrap">
+                #{idx + 1}
+              </td>
+              <td class="px-3.5 py-3 font-bold text-[#1A232D] whitespace-nowrap">
+                <a href={`/reviews/${item.provider.slug}/`} class="hover:text-[#0B7A8C]">
+                  {item.provider.name}
+                </a>
+              </td>
+              <td class="px-3.5 py-3 whitespace-nowrap">{item.lineLabel}</td>
+              <td class="px-3.5 py-3 font-mono whitespace-nowrap">{item.provider.protocols.join(' / ')}</td>
+              <td class="px-3.5 py-3 font-mono font-bold text-[#1A232D] whitespace-nowrap">
+                {formatYuan(item.entryMonthlyPrice, '官网实时')}
+              </td>
+              <td class="px-3.5 py-3 font-mono whitespace-nowrap">{formatUnitYuan(item.bestMonthlyUnitCost)}</td>
+              <td class="px-3.5 py-3 whitespace-nowrap">
+                {item.provider.promo_code ? (
+                  <button
+                    type="button"
+                    data-copy-code={item.provider.promo_code}
+                    class="cursor-pointer rounded border border-[#B5DFE6] bg-[#E9F6F8] px-2 py-0.5 font-mono text-[10px] font-bold text-[#075C6B] whitespace-nowrap"
+                  >
+                    {item.provider.promo_code}
+                  </button>
+                ) : (
+                  <span class="text-[#697B8C]">原价直购</span>
+                )}
+              </td>
+              <td class="px-3.5 py-3 whitespace-nowrap">
+                <div class="flex items-center gap-1.5">
+                  <a
+                    href={`/reviews/${item.provider.slug}/`}
+                    class="rounded border border-[#DCE3EA] bg-[#F6F8FA] px-2.5 py-1 font-semibold text-[#1A232D] whitespace-nowrap hover:border-[#0B7A8C]"
+                  >
+                    详评
+                  </a>
+                  <AffiliateLink
+                    href={item.provider.affiliate_url}
+                    class="rounded bg-[#0B7A8C] px-2.5 py-1 font-bold text-white hover:bg-[#075C6B]"
+                  >
+                    官网
+                  </AffiliateLink>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="rounded-lg border border-[#DCE3EA] bg-white p-5 space-y-3">
+    <h2 class="text-sm font-bold text-[#1A232D]">切换浏览其余用网场景专题</h2>
+    <div class="flex flex-wrap gap-2 text-xs">
+      {otherTopics.map((ot) => (
+        <a
+          href={`/recommend/${ot.slug}/`}
+          class="rounded border border-[#DCE3EA] bg-[#F6F8FA] px-3 py-1.5 font-semibold text-[#1A232D] whitespace-nowrap hover:border-[#0B7A8C] hover:text-[#075C6B]"
+        >
+          {getShortTopicLabel(ot.slug, ot.title)} →
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <NextActionBox />
+  <NoticeDisclosurePanel />
+</DocShell>

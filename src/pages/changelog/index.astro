@@ -1,0 +1,80 @@
+---
+import NextActionBox from '../../components/NextActionBox.astro';
+import NoticeDisclosurePanel from '../../components/NoticeDisclosurePanel.astro';
+import DocShell from '../../layouts/DocShell.astro';
+import { siteConfig } from '../../lib/docs-store.ts';
+import { getPortalSummary } from '../../lib/evaluation-engine.ts';
+
+const summary = getPortalSummary();
+const pageTitle = `2027 数据校对与技术文档更新日志 · ${siteConfig.site_name}`;
+const pageDescription =
+  '记录 2027魔法上网对在营服务商周期套餐、六维榜单、三梯队评级及 24 篇技术文档的同步校对记录。';
+
+const logs = [
+  {
+    date: siteConfig.data_updated_at,
+    tag: 'DOC v2027.1',
+    title: `完成 ${summary.totalBrands} 家在营服务商与 ${summary.totalPlans} 档公开套餐基线校对`,
+    detail: '上线清冽极简浅灰与松石青蓝科技文档架构，统一接入四维评分公式、第一/二/三梯队分组矩阵及 15 组主力 1v1 横向评测页。',
+  },
+  {
+    date: siteConfig.data_updated_at,
+    tag: 'DOCS x24',
+    title: '完整发布 24 篇纯干货技术文档（原理 6 + 实操 6 + 客户端 6 + 排障 6）',
+    detail: '覆盖 Clash Verge Rev、Shadowrocket、sing-box、v2rayN、Stash、Quantumult X 全主流平台配置与订阅超时/AI 验证循环排查。',
+  },
+  {
+    date: siteConfig.data_updated_at,
+    tag: 'TELEGRAM',
+    title: `启用官方 Telegram 技术勘误入口 ${siteConfig.telegram.handle}`,
+    detail: '支持直达联络反馈各服务商最新优惠码变更、套餐调整与区域宽带适应性实测建议。',
+  },
+];
+---
+
+<DocShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/changelog/"
+  breadcrumbs={[
+    { label: siteConfig.ui_meta.nav_home_label, href: '/' },
+    { label: '更新日志' },
+  ]}
+>
+  <section class="rounded-lg border border-[#DCE3EA] border-t-[3px] border-t-[#0B7A8C] bg-white p-6 space-y-3">
+    <span class="rounded border border-[#B5DFE6] bg-[#E9F6F8] px-2.5 py-0.5 font-mono text-xs font-bold text-[#075C6B] whitespace-nowrap">
+      CHANGELOG · {siteConfig.default_year}
+    </span>
+    <h1 class="text-2xl font-extrabold text-[#1A232D] sm:text-3xl">
+      2027 数据校对与技术文档更新日志
+    </h1>
+    <p class="text-sm leading-relaxed text-[#465666]">
+      追踪全站周期套餐校准、三梯队更新与技术文档迭代记录，任何勘误建议可通过 Telegram{' '}
+      <a
+        href={siteConfig.telegram.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="font-mono font-bold text-[#0B7A8C] whitespace-nowrap hover:underline"
+      >
+        {siteConfig.telegram.handle}
+      </a>{' '}
+      直达反馈。
+    </p>
+  </section>
+
+  <section class="space-y-3">
+    {logs.map((entry) => (
+      <div class="rounded-lg border border-[#DCE3EA] bg-white p-5 space-y-2">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="rounded bg-[#0B7A8C] px-2.5 py-0.5 font-mono font-bold text-white whitespace-nowrap">{entry.tag}</span>
+          <span class="font-mono text-[#697B8C] whitespace-nowrap">{entry.date}</span>
+        </div>
+        <h2 class="text-base font-extrabold text-[#1A232D]">{entry.title}</h2>
+        <p class="text-xs leading-relaxed text-[#465666]">{entry.detail}</p>
+      </div>
+    ))}
+  </section>
+
+  <NextActionBox />
+  <NoticeDisclosurePanel />
+</DocShell>

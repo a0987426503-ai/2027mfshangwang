@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+:root {
+  /* Crisp Minimalist Light-Gray & Turquoise-Blue Technical Documentation Palette */
+  --td-canvas: #f6f8fa;
+  --td-surface: #ffffff;
+  --td-band: #eef2f6;
+  --td-tint: #f1f5f8;
+  --td-border: #dce3ea;
+  --td-border-strong: #b8c5d3;
+
+  --td-ink: #1a232d;
+  --td-ink-sub: #465666;
+  --td-ink-muted: #697b8c;
+
+  /* Primary: Restrained Turquoise-Blue */
+  --td-turq: #0b7a8c;
+  --td-turq-deep: #075c6b;
+  --td-turq-soft: #e9f6f8;
+  --td-turq-line: #b5dfe6;
+
+  /* Secondary: Cool Steel-Blue */
+  --td-cerulean: #246a9e;
+  --td-cerulean-deep: #1b5079;
+  --td-cerulean-soft: #edf4fa;
+  --td-cerulean-line: #c2d7ec;
+
+  /* Tier Status Tones (Restrained, high-contrast, never loud) */
+  --td-tier1-bg: #e9f6f8;
+  --td-tier1-fg: #075c6b;
+  --td-tier1-line: #b5dfe6;
+
+  --td-tier2-bg: #edf4fa;
+  --td-tier2-fg: #1b5079;
+  --td-tier2-line: #c2d7ec;
+
+  --td-tier3-bg: #f2f4f7;
+  --td-tier3-fg: #465666;
+  --td-tier3-line: #cfd7df;
+}
+
+@layer base {
+  html {
+    background-color: var(--td-canvas);
+    color: var(--td-ink);
+    font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI",
+      system-ui, -apple-system, sans-serif;
+    line-height: 1.68;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+    scrollbar-color: #b8c5d3 #f6f8fa;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--td-canvas);
+    color: var(--td-ink);
+  }
+
+  ::selection {
+    background-color: #b5dfe6;
+    color: #075c6b;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.td-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #b8c5d3 #f1f5f8;
+}
+
+.td-table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.td-table-scroll th,
+.td-table-scroll td {
+  vertical-align: middle;
+}
+
+.td-doc-prose h2 {
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--td-ink);
+  scroll-margin-top: 6rem;
+}
+
+.td-doc-prose h3 {
+  margin-top: 1.35rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--td-ink);
+}
+
+.td-doc-prose p {
+  margin-bottom: 0.9rem;
+  color: var(--td-ink-sub);
+  line-height: 1.78;
+}

@@ -1,0 +1,35 @@
+---
+import { siteConfig } from '../lib/docs-store.ts';
+---
+
+<aside class="rounded-lg border border-[#DCE3EA] bg-white p-5 space-y-3">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#DCE3EA] pb-2.5">
+    <div class="flex items-center gap-2">
+      <span class="inline-block h-2 w-2 rounded-full bg-[#0B7A8C]" aria-hidden="true"></span>
+      <h2 class="text-sm font-bold text-[#1A232D] whitespace-nowrap">
+        {siteConfig.ui_meta.disclosure_title}
+      </h2>
+    </div>
+    <div class="flex flex-wrap items-center gap-3 text-xs">
+      <a
+        href="/methodology/"
+        class="font-semibold text-[#0B7A8C] whitespace-nowrap hover:underline"
+      >
+        评分模型与口径 →
+      </a>
+      <a
+        href={siteConfig.telegram.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1 rounded border border-[#B5DFE6] bg-[#E9F6F8] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#075C6B] whitespace-nowrap hover:bg-[#0B7A8C] hover:text-white"
+      >
+        Telegram {siteConfig.telegram.handle}
+      </a>
+    </div>
+  </div>
+  <div class="grid gap-3 text-xs leading-relaxed text-[#465666] md:grid-cols-3">
+    <p>{siteConfig.disclosure.neutrality_statement}</p>
+    <p>{siteConfig.disclosure.affiliate_disclosure}</p>
+    <p>{siteConfig.disclosure.risk_warning}</p>
+  </div>
+</aside>

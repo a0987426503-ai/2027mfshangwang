@@ -1,0 +1,74 @@
+[
+  {
+    "id": "topic-budget",
+    "slug": "budget",
+    "title": "2027 便宜机场推荐专题：低门槛月付验线与轻量高性价比精选",
+    "keyword_level": "core",
+    "target_keywords": ["便宜机场推荐", "2027机场推荐", "低门槛月付机场"],
+    "summary": "聚焦低门槛月付入门方案，优先考察本地宽带晚高峰真实连通率与低试错成本。",
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "topic-annual",
+    "slug": "annual",
+    "title": "2027 年付机场推荐专题：按月重置长持折算与高稳降本优选",
+    "keyword_level": "core",
+    "target_keywords": ["年付机场推荐", "高性价比机场推荐2027", "长持稳定机场"],
+    "summary": "对照月重置年度套餐的折合月均支出与跨年度运维年限，助力验线成功后的用户大幅压低长持开支。",
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "topic-iepl",
+    "slug": "iepl",
+    "title": "2027 专线机场推荐专题：IEPL / IPLC 晚高峰低抖动实测精选",
+    "keyword_level": "core",
+    "target_keywords": ["专线机场推荐", "稳定机场推荐", "高速机场推荐"],
+    "summary": "严选依托企业级 IEPL/IPLC 跨境物理专线构建底座的高稳服务商，屏蔽公网拥塞，保障 AI 工具与 4K 超清顺畅访问。",
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "topic-non-expiring",
+    "slug": "non-expiring",
+    "title": "2027 不限时流量包机场推荐：按量买断与主备热备容灾方案",
+    "keyword_level": "secondary",
+    "target_keywords": ["不限时流量机场", "好用机场推荐", "备用机场推荐"],
+    "summary": "汇总支持一次性永不过期流量包的靠谱机场，贴合低频查阅、差旅应急及主力专线之外的异构容灾。",
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "topic-high-traffic",
+    "slug": "high-traffic",
+    "title": "2027 高速大流量机场推荐专题：4K 超清影音与研发大包下载首选",
+    "keyword_level": "secondary",
+    "target_keywords": ["高速机场推荐", "大流量机场推荐", "4K流媒体机场"],
+    "summary": "围绕充沛月流量档位及每 GB 边际成本展开对比排序，契合高频云端镜像同步与高码率视频播放人群。",
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "topic-veteran",
+    "slug": "veteran",
+    "title": "2027 老牌机场推荐专题：跨年度连续平稳运营靠谱服务商合集",
+    "keyword_level": "core",
+    "target_keywords": ["老牌机场推荐", "靠谱机场推荐", "稳定机场推荐2027"],
+    "summary": "精选多年度持续交付并保持良好运维记录的老牌专线服务商，提供更可预期的节点冗余与售后响应。",
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "topic-trojan",
+    "slug": "trojan",
+    "title": "2027 现代协议机场推荐专题：VLESS 与 Trojan 全端兼容优选",
+    "keyword_level": "secondary",
+    "target_keywords": ["VLESS机场推荐", "Trojan机场推荐", "好用机场推荐2027"],
+    "summary": "围绕 VLESS 与 Trojan 现代加密协议兼容度开展梳理，全面适配 Clash Verge Rev、Shadowrocket、sing-box 与 v2rayN。",
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "topic-backup",
+    "slug": "backup",
+    "title": "2027 主备双线机场推荐专题：低成本热备与多入口容灾组合",
+    "keyword_level": "secondary",
+    "target_keywords": ["主备双线机场", "靠谱机场推荐2027", "多线容灾机场"],
+    "summary": "搭建“企业专线主力 + 低门槛或按量备线”双通道方案，在重要远程会议与研发部署期间杜绝单点断连风险。",
+    "updated_at": "2027-01-01"
+  }
+]

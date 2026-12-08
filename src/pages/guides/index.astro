@@ -1,0 +1,79 @@
+---
+import NextActionBox from '../../components/NextActionBox.astro';
+import NoticeDisclosurePanel from '../../components/NoticeDisclosurePanel.astro';
+import DocShell from '../../layouts/DocShell.astro';
+import { deepGuides, practiceTutorials, siteConfig } from '../../lib/docs-store.ts';
+
+const pageTitle = `2027 魔法上网选型指南与专线技术解析（12 篇纯干货） · ${siteConfig.site_name}`;
+const pageDescription =
+  '汇总 2027 稳定机场推荐评测准则、IEPL/IPLC 物理专线原理、VLESS/Trojan 协议选型、单 GB 成本精算、AI 办公锁区、晚高峰自检与主备双线容灾等 12 篇系统纯干货技术文档。';
+---
+
+<DocShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/guides/"
+  breadcrumbs={[
+    { label: siteConfig.ui_meta.nav_home_label, href: '/' },
+    { label: '选型与实操指南' },
+  ]}
+>
+  <section class="rounded-lg border border-[#DCE3EA] border-t-[3px] border-t-[#0B7A8C] bg-white p-6 space-y-3">
+    <span class="rounded border border-[#B5DFE6] bg-[#E9F6F8] px-2.5 py-0.5 font-mono text-xs font-bold text-[#075C6B] whitespace-nowrap">
+      GUIDES & ARCHITECTURE · 12 篇
+    </span>
+    <h1 class="text-2xl font-extrabold text-[#1A232D] sm:text-3xl">
+      2027 稳定机场推荐架构原理与实操指南（12 篇技术文档）
+    </h1>
+    <p class="text-sm leading-relaxed text-[#465666]">
+      聚焦客观网络传输工程原理与长周期性价比计算，不含商业夸大或主观截图，涵盖架构解析 6 篇与分步实操 6 篇。
+    </p>
+  </section>
+
+  <section class="space-y-4">
+    <h2 class="text-lg font-extrabold text-[#1A232D]">一、底层原理与评测体系（6 篇）</h2>
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {deepGuides.map((doc, idx) => (
+        <a
+          href={`/guides/${doc.slug}/`}
+          class="flex flex-col justify-between gap-3 rounded-lg border border-[#DCE3EA] bg-white p-5 transition-colors hover:border-[#0B7A8C]"
+        >
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="rounded bg-[#E9F6F8] px-2 py-0.5 font-bold text-[#075C6B] whitespace-nowrap">{doc.category}</span>
+              <span class="font-mono text-[11px] text-[#697B8C] whitespace-nowrap">DOC 0{idx + 1}</span>
+            </div>
+            <h3 class="text-sm font-extrabold leading-snug text-[#1A232D]">{doc.title}</h3>
+            <p class="text-xs leading-relaxed text-[#465666]">{doc.summary}</p>
+          </div>
+          <span class="font-mono text-xs font-bold text-[#0B7A8C] whitespace-nowrap">阅读全文 →</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="space-y-4">
+    <h2 class="text-lg font-extrabold text-[#1A232D]">二、分步实操与高可用容灾（6 篇）</h2>
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {practiceTutorials.map((doc, idx) => (
+        <a
+          href={`/guides/${doc.slug}/`}
+          class="flex flex-col justify-between gap-3 rounded-lg border border-[#DCE3EA] bg-white p-5 transition-colors hover:border-[#0B7A8C]"
+        >
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="rounded bg-[#EDF4FA] px-2 py-0.5 font-bold text-[#1B5079] whitespace-nowrap">{doc.category}</span>
+              <span class="font-mono text-[11px] text-[#697B8C] whitespace-nowrap">TUT 0{idx + 1}</span>
+            </div>
+            <h3 class="text-sm font-extrabold leading-snug text-[#1A232D]">{doc.title}</h3>
+            <p class="text-xs leading-relaxed text-[#465666]">{doc.summary}</p>
+          </div>
+          <span class="font-mono text-xs font-bold text-[#0B7A8C] whitespace-nowrap">阅读全文 →</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <NextActionBox />
+  <NoticeDisclosurePanel />
+</DocShell>

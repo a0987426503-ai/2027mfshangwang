@@ -1,0 +1,60 @@
+---
+import NextActionBox from '../../components/NextActionBox.astro';
+import NoticeDisclosurePanel from '../../components/NoticeDisclosurePanel.astro';
+import DocShell from '../../layouts/DocShell.astro';
+import { siteConfig } from '../../lib/docs-store.ts';
+import { getPortalSummary } from '../../lib/evaluation-engine.ts';
+
+const summary = getPortalSummary();
+const pageTitle = `关于 2027魔法上网：清冽技术文档选型指南与 Telegram 联络 · ${siteConfig.site_name}`;
+const pageDescription = `了解 2027魔法上网技术文档的评测方法、${summary.totalBrands} 家收录服务商核验基准、纯干货文档规范及 Telegram ${siteConfig.telegram.handle} 勘误联络方式。`;
+---
+
+<DocShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/about/"
+  breadcrumbs={[
+    { label: siteConfig.ui_meta.nav_home_label, href: '/' },
+    { label: '关于本站' },
+  ]}
+>
+  <section class="rounded-lg border border-[#DCE3EA] border-t-[3px] border-t-[#0B7A8C] bg-white p-6 space-y-4">
+    <span class="rounded border border-[#B5DFE6] bg-[#E9F6F8] px-2.5 py-0.5 font-mono text-xs font-bold text-[#075C6B] whitespace-nowrap">
+      ABOUT · {siteConfig.site_name}
+    </span>
+    <h1 class="text-2xl font-extrabold text-[#1A232D] sm:text-3xl">
+      关于 {siteConfig.site_name}：2027 稳定专线选型与极简技术文档站
+    </h1>
+    <p class="text-sm leading-relaxed text-[#465666]">
+      {siteConfig.site_name} 致力于以工程化、极简透明的技术文档方式，系统整理 {summary.totalBrands} 家稳定机场服务商与 {summary.totalPlans} 档周期套餐资费，配合 24 篇纯干货客户端、协议原理与排障指南，帮助开发者、科研及日常办公人群高效避坑选型。
+    </p>
+  </section>
+
+  <section class="grid gap-4 md:grid-cols-2">
+    <div class="rounded-lg border border-[#DCE3EA] bg-white p-5 space-y-2.5">
+      <h2 class="text-base font-extrabold text-[#1A232D]">客观数据核验原则</h2>
+      <p class="text-xs leading-relaxed text-[#465666]">
+        全站不虚构任何主观地区测速跑分图或未核实的并发设备数字，所有排序、三梯队归属、月付门槛中位数及单 GB 成本均基于各家官网公开周期信息在编译阶段统一演算生成。
+      </p>
+    </div>
+
+    <div class="rounded-lg border border-[#B5DFE6] bg-[#E9F6F8]/60 p-5 space-y-2.5">
+      <h2 class="text-base font-extrabold text-[#075C6B]">官方联络与实测勘误通道</h2>
+      <p class="text-xs leading-relaxed text-[#465666]">
+        如果您在对比中发现服务商资费更新、优惠码变动，或希望提交本地运营商晚高峰真连接测试反馈，欢迎直接联络我们的 Telegram 官方维护账号：
+      </p>
+      <a
+        href={siteConfig.telegram.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center rounded-md bg-[#0B7A8C] px-3.5 py-2 font-mono text-xs font-bold text-white whitespace-nowrap hover:bg-[#075C6B]"
+      >
+        联系 Telegram {siteConfig.telegram.handle} →
+      </a>
+    </div>
+  </section>
+
+  <NextActionBox />
+  <NoticeDisclosurePanel />
+</DocShell>

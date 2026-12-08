@@ -1,0 +1,144 @@
+---
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import NextActionBox from '../../components/NextActionBox.astro';
+import NoticeDisclosurePanel from '../../components/NoticeDisclosurePanel.astro';
+import DocShell from '../../layouts/DocShell.astro';
+import { siteConfig } from '../../lib/docs-store.ts';
+import {
+  formatPlanCycleLabel,
+  formatPlanDataLabel,
+  formatUnitYuan,
+  formatYuan,
+} from '../../lib/docs-format.ts';
+import { evaluatedCatalog, getPortalSummary } from '../../lib/evaluation-engine.ts';
+
+const summary = getPortalSummary();
+const allPlans = evaluatedCatalog.flatMap((entry) =>
+  entry.plans.map((plan) => {
+    const denom =
+      plan.period === 'year' && plan.data_period === 'monthly_reset'
+        ? plan.data_gb * 12
+        : plan.data_gb;
+    const unitCost = denom > 0 ? plan.price / denom : null;
+    return {
+      provider: entry.provider,
+      rank: entry.effectiveRank,
+      lineLabel: entry.lineLabel,
+      plan,
+      unitCost,
+    };
+  }),
+);
+
+const pageTitle = `2027 机场套餐资费与单 GB 成本对比：${summary.totalPlans} 档月付/年付方案精算 · ${siteConfig.site_name}`;
+const pageDescription = `横向核对 ${summary.totalBrands} 家稳定机场推荐候选的 ${summary.totalPlans} 档月付、按月重置年付、整年总量与一次性不限时流量包资费与每 GB 折算成本。`;
+---
+
+<DocShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/database/"
+  breadcrumbs={[
+    { label: siteConfig.ui_meta.nav_home_label, href: '/' },
+    { label: '套餐单价对比' },
+  ]}
+>
+  <section class="rounded-lg border border-[#DCE3EA] border-t-[3px] border-t-[#0B7A8C] bg-white p-6 space-y-4">
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <span class="rounded border border-[#B5DFE6] bg-[#E9F6F8] px-2.5 py-0.5 font-mono font-bold text-[#075C6B] whitespace-nowrap">
+        PRICING MATRIX · {summary.totalPlans} 档
+      </span>
+      <span class="font-mono text-[#697B8C] whitespace-nowrap">
+        月付单 GB 均价 {summary.avgUnitCost.toFixed(2)} 元/GB
+      </span>
+    </div>
+    <h1 class="text-2xl font-extrabold text-[#1A232D] sm:text-3xl">
+      2027 机场套餐资费与单 GB 流量成本精算总表（{summary.totalPlans} 档周期对照）
+    </h1>
+    <p class="text-sm leading-relaxed text-[#465666]">
+      严格区分“按月定时重置”与“整年固定总额”两类年付口径：按月重置年付按 12 个月累计容量折算单 GB 支出，整年固定总额包直接以年费总价除以整年配额计算，拒绝虚高折算。
+    </p>
+
+    <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+      <button type="button" data-cycle="all" class="db-cycle-btn cursor-pointer rounded-md bg-[#0B7A8C] px-3 py-1.5 font-bold text-white whitespace-nowrap">
+        全部档位 ({allPlans.length})
+      </button>
+      <button type="button" data-cycle="month" class="db-cycle-btn cursor-pointer rounded-md border border-[#DCE3EA] bg-[#F6F8FA] px-3 py-1.5 font-bold text-[#465666] whitespace-nowrap">
+        按月周期
+      </button>
+      <button type="button" data-cycle="year" class="db-cycle-btn cursor-pointer rounded-md border border-[#DCE3EA] bg-[#F6F8FA] px-3 py-1.5 font-bold text-[#465666] whitespace-nowrap">
+        年度周期
+      </button>
+      <button type="button" data-cycle="one_time" class="db-cycle-btn cursor-pointer rounded-md border border-[#DCE3EA] bg-[#F6F8FA] px-3 py-1.5 font-bold text-[#465666] whitespace-nowrap">
+        一次性不限时
+      </button>
+    </div>
+  </section>
+
+  <section class="rounded-lg border border-[#DCE3EA] bg-white p-5">
+    <div class="td-table-scroll rounded-md border border-[#DCE3EA]">
+      <table class="min-w-[880px] text-left text-xs">
+        <thead class="bg-[#F1F5F8] text-[#1A232D]">
+          <tr>
+            <th class="border-b border-[#DCE3EA] px-3.5 py-3 font-bold whitespace-nowrap">服务商</th>
+            <th class="border-b border-[#DCE3EA] px-3.5 py-3 font-bold whitespace-nowrap">套餐名称</th>
+            <th class="border-b border-[#DCE3EA] px-3.5 py-3 font-bold whitespace-nowrap">线路架构</th>
+            <th class="border-b border-[#DCE3EA] px-3.5 py-3 font-bold whitespace-nowrap">计费周期</th>
+            <th class="border-b border-[#DCE3EA] px-3.5 py-3 font-bold whitespace-nowrap">配额容量</th>
+            <th class="border-b border-[#DCE3EA] px-3.5 py-3 font-bold whitespace-nowrap">公开标价</th>
+            <th class="border-b border-[#DCE3EA] px-3.5 py-3 font-bold whitespace-nowrap">单 GB 成本</th>
+            <th class="border-b border-[#DCE3EA] px-3.5 py-3 font-bold whitespace-nowrap">直达通道</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#EEF2F6] bg-white text-[#465666]">
+          {allPlans.map((row) => (
+            <tr data-db-row={row.plan.period} class="hover:bg-[#F6F8FA]">
+              <td class="px-3.5 py-2.5 font-bold text-[#1A232D] whitespace-nowrap">
+                <a href={`/reviews/${row.provider.slug}/`} class="hover:text-[#0B7A8C]">
+                  #{row.rank} {row.provider.name}
+                </a>
+              </td>
+              <td class="px-3.5 py-2.5 font-semibold text-[#1A232D] whitespace-nowrap">{row.plan.name}</td>
+              <td class="px-3.5 py-2.5 whitespace-nowrap">{row.lineLabel}</td>
+              <td class="px-3.5 py-2.5 whitespace-nowrap">{formatPlanCycleLabel(row.plan)}</td>
+              <td class="px-3.5 py-2.5 font-mono whitespace-nowrap">{formatPlanDataLabel(row.plan)}</td>
+              <td class="px-3.5 py-2.5 font-mono font-bold text-[#075C6B] whitespace-nowrap">{formatYuan(row.plan.price)}</td>
+              <td class="px-3.5 py-2.5 font-mono whitespace-nowrap">{formatUnitYuan(row.unitCost)}</td>
+              <td class="px-3.5 py-2.5 whitespace-nowrap">
+                <AffiliateLink
+                  href={row.provider.affiliate_url}
+                  class="rounded bg-[#0B7A8C] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#075C6B]"
+                >
+                  官网
+                </AffiliateLink>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <NextActionBox />
+  <NoticeDisclosurePanel />
+</DocShell>
+
+<script>
+  const cycleBtns = Array.from(document.querySelectorAll('.db-cycle-btn'));
+  const dbRows = Array.from(document.querySelectorAll('[data-db-row]'));
+  cycleBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-cycle') || 'all';
+      cycleBtns.forEach((b) => {
+        const active = b.getAttribute('data-cycle') === target;
+        b.className = active
+          ? 'db-cycle-btn cursor-pointer rounded-md bg-[#0B7A8C] px-3 py-1.5 font-bold text-white whitespace-nowrap'
+          : 'db-cycle-btn cursor-pointer rounded-md border border-[#DCE3EA] bg-[#F6F8FA] px-3 py-1.5 font-bold text-[#465666] whitespace-nowrap';
+      });
+      dbRows.forEach((r) => {
+        const p = r.getAttribute('data-db-row');
+        r.classList.toggle('hidden', target !== 'all' && p !== target);
+      });
+    });
+  });
+</script>

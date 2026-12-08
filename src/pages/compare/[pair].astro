@@ -1,0 +1,150 @@
+---
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import NextActionBox from '../../components/NextActionBox.astro';
+import NoticeDisclosurePanel from '../../components/NoticeDisclosurePanel.astro';
+import DocShell from '../../layouts/DocShell.astro';
+import { siteConfig } from '../../lib/docs-store.ts';
+import { formatUnitYuan, formatYuan } from '../../lib/docs-format.ts';
+import { getComparePairs } from '../../lib/evaluation-engine.ts';
+import type { ComparePair } from '../../types/docs.ts';
+
+export function getStaticPaths() {
+  return getComparePairs().map((pair) => ({
+    params: { pair: pair.pairSlug },
+    props: { pair },
+  }));
+}
+
+interface Props {
+  pair: ComparePair;
+}
+
+const { pair } = Astro.props;
+const { left, right } = pair;
+const otherPairs = getComparePairs().filter((p) => p.pairSlug !== pair.pairSlug).slice(0, 6);
+
+const pageTitle = `${left.provider.name} vs ${right.provider.name} 2027 对比评测：价格、专线与稳定性差异 · ${siteConfig.site_name}`;
+const pageDescription = `深度横评 ${left.provider.name} 与 ${right.provider.name}：对比两家 2027 第一梯队专线机场的入门月付门槛、年付折算月均、单 GB 成本、协议支持与优惠码差值。`;
+
+const rows = [
+  { metric: '综合评测顺位', lv: `#${left.effectiveRank}（${left.scoreTotal} 分）`, rv: `#${right.effectiveRank}（${right.scoreTotal} 分）` },
+  { metric: '梯队归属评级', lv: left.tierName, rv: right.tierName },
+  { metric: '跨境物理底座', lv: left.lineLabel, rv: right.lineLabel },
+  { metric: '现代协议支持', lv: left.provider.protocols.join(' / '), rv: right.provider.protocols.join(' / ') },
+  { metric: '持续上线年份', lv: `${left.provider.launched_year} 年`, rv: `${right.provider.launched_year} 年` },
+  {
+    metric: '入门月付门槛',
+    lv: left.primaryMonthlyPlan ? `${formatYuan(left.primaryMonthlyPlan.price)} / ${left.primaryMonthlyPlan.data_gb}GB` : '官网实时',
+    rv: right.primaryMonthlyPlan ? `${formatYuan(right.primaryMonthlyPlan.price)} / ${right.primaryMonthlyPlan.data_gb}GB` : '官网实时',
+  },
+  {
+    metric: '按月重置年付',
+    lv: left.annualPlan ? `${formatYuan(left.annualPlan.price)}/年 (${left.annualMonthlyEquiv?.toFixed(2) ?? ''}元/月)` : '按月/按量',
+    rv: right.annualPlan ? `${formatYuan(right.annualPlan.price)}/年 (${right.annualMonthlyEquiv?.toFixed(2) ?? ''}元/月)` : '按月/按量',
+  },
+  { metric: '月付单 GB 起', lv: formatUnitYuan(left.bestMonthlyUnitCost), rv: formatUnitYuan(right.bestMonthlyUnitCost) },
+  { metric: '官方优惠代码', lv: left.provider.promo_code || '原价免码', rv: right.provider.promo_code || '原价免码' },
+];
+---
+
+<DocShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath={`/compare/${pair.pairSlug}/`}
+  breadcrumbs={[
+    { label: siteConfig.ui_meta.nav_home_label, href: '/' },
+    { label: '1v1 横向对比', href: '/compare/' },
+    { label: `${left.provider.name} vs ${right.provider.name}` },
+  ]}
+>
+  <section class="rounded-lg border border-[#DCE3EA] border-t-[3px] border-t-[#0B7A8C] bg-white p-6 space-y-3">
+    <span class="rounded border border-[#B5DFE6] bg-[#E9F6F8] px-2.5 py-0.5 font-mono text-xs font-bold text-[#075C6B] whitespace-nowrap">
+      HEAD-TO-HEAD COMPARISON · 2027
+    </span>
+    <h1 class="text-2xl font-extrabold text-[#1A232D] sm:text-3xl">
+      {left.provider.name} vs {right.provider.name}（2027 第一梯队专线机场 1v1 深度对比）
+    </h1>
+    <p class="text-sm leading-relaxed text-[#465666]">
+      两家服务商均采用企业级 IEPL 物理专线并原生兼容 VLESS 轻量化协议，同属第一梯队成熟稳健主力；下方逐项对照双方周期资费、流量配额与入手策略差异。
+    </p>
+  </section>
+
+  <section class="grid gap-4 md:grid-cols-2">
+    {[left, right].map((side, idx) => (
+      <div class={`rounded-lg border p-5 space-y-3 ${idx === 0 ? 'border-[#B5DFE6] bg-[#E9F6F8]/35' : 'border-[#DCE3EA] bg-white'}`}>
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-lg font-extrabold text-[#1A232D]">
+            <a href={`/reviews/${side.provider.slug}/`} class="hover:text-[#0B7A8C]">
+              #{side.effectiveRank} {side.provider.name}
+            </a>
+          </h2>
+          <span class="font-mono text-sm font-extrabold text-[#0B7A8C]">{side.scoreTotal} 分</span>
+        </div>
+        <p class="text-xs leading-relaxed text-[#465666]">{side.provider.highlight_summary}</p>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          {side.provider.promo_code && (
+            <button
+              type="button"
+              data-copy-code={side.provider.promo_code}
+              class="cursor-pointer rounded border border-[#B5DFE6] bg-white px-2.5 py-1.5 font-mono text-xs font-bold text-[#075C6B] whitespace-nowrap"
+            >
+              优惠码：{side.provider.promo_code}
+            </button>
+          )}
+          <a
+            href={`/reviews/${side.provider.slug}/`}
+            class="rounded border border-[#DCE3EA] bg-white px-3 py-1.5 text-xs font-semibold text-[#1A232D] whitespace-nowrap"
+          >
+            完整评测
+          </a>
+          <AffiliateLink
+            href={side.provider.affiliate_url}
+            class="rounded bg-[#0B7A8C] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#075C6B]"
+          >
+            直达 {side.provider.name} →
+          </AffiliateLink>
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <section class="rounded-lg border border-[#DCE3EA] bg-white p-5">
+    <div class="td-table-scroll rounded-md border border-[#DCE3EA]">
+      <table class="min-w-[680px] text-left text-xs">
+        <thead class="bg-[#F1F5F8] text-[#1A232D]">
+          <tr>
+            <th class="border-b border-[#DCE3EA] px-4 py-3 font-bold whitespace-nowrap">核心评估指标</th>
+            <th class="border-b border-[#DCE3EA] px-4 py-3 font-bold whitespace-nowrap">#{left.effectiveRank} {left.provider.name}</th>
+            <th class="border-b border-[#DCE3EA] px-4 py-3 font-bold whitespace-nowrap">#{right.effectiveRank} {right.provider.name}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#EEF2F6] text-[#465666]">
+          {rows.map((r) => (
+            <tr class="hover:bg-[#F6F8FA]">
+              <td class="px-4 py-2.5 font-bold text-[#1A232D] whitespace-nowrap">{r.metric}</td>
+              <td class="px-4 py-2.5 font-mono text-[#1A232D] whitespace-nowrap">{r.lv}</td>
+              <td class="px-4 py-2.5 font-mono text-[#1A232D] whitespace-nowrap">{r.rv}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="rounded-lg border border-[#DCE3EA] bg-white p-5 space-y-3">
+    <h2 class="text-sm font-bold text-[#1A232D]">更多热门 1v1 对比组合</h2>
+    <div class="flex flex-wrap gap-2 text-xs">
+      {otherPairs.map((op) => (
+        <a
+          href={`/compare/${op.pairSlug}/`}
+          class="rounded border border-[#DCE3EA] bg-[#F6F8FA] px-3 py-1.5 font-semibold text-[#1A232D] whitespace-nowrap hover:border-[#0B7A8C]"
+        >
+          {op.left.provider.name} vs {op.right.provider.name} →
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <NextActionBox />
+  <NoticeDisclosurePanel />
+</DocShell>

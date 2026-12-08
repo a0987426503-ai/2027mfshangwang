@@ -1,0 +1,20 @@
+{
+  "name": "mofashangwang-2027-docs",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/seo-gate.mjs",
+    "preview": "astro preview",
+    "preview:local": "node scripts/local-preview.mjs --open",
+    "verify": "node scripts/seo-gate.mjs",
+    "push:indexnow": "node scripts/push_indexnow.js",
+    "build:push": "npm run build && npm run push:indexnow"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "tailwindcss": "^4.3.5"
+  }
+}

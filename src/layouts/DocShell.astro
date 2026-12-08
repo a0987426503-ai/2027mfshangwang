@@ -1,0 +1,808 @@
+---
+import '../styles/turquoise-docs.css';
+import StructuredJsonHead from '../components/StructuredJsonHead.astro';
+import {
+  clientManuals,
+  deepGuides,
+  issueManuals,
+  practiceTutorials,
+  rawTopics,
+  siteConfig,
+} from '../lib/docs-store.ts';
+import { getShortTopicLabel } from '../lib/docs-format.ts';
+import {
+  evaluatedCatalog,
+  featuredSix,
+  getComparePairs,
+  getPortalSummary,
+} from '../lib/evaluation-engine.ts';
+import { getSiteOrigin } from '../lib/site-origin.ts';
+import type { BreadcrumbItem, JsonLdRecord, SectionAnchor } from '../types/docs.ts';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  breadcrumbs?: BreadcrumbItem[];
+  anchorLinks?: SectionAnchor[];
+  schemas?: JsonLdRecord[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  breadcrumbs = [],
+  anchorLinks = [],
+  schemas = [],
+  noindex = false,
+} = Astro.props;
+
+const origin = getSiteOrigin().replace(/\/$/, '');
+const normPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
+const canonicalUrl = `${origin}${normPath}`;
+const pageTitle = title.includes(siteConfig.site_name)
+  ? title
+  : `${title} · ${siteConfig.site_name}`;
+const currentPath = Astro.url.pathname;
+const isHome = normPath === '/';
+
+const summary = getPortalSummary();
+const tierOneProviders = evaluatedCatalog.filter((e) => e.tierCode === 'tier_one');
+const allComparePairs = getComparePairs();
+const topicMenuItems = rawTopics.map((t) => ({
+  slug: t.slug,
+  label: getShortTopicLabel(t.slug, t.title),
+  href: `/recommend/${t.slug}/`,
+  keyword: t.target_keywords[0],
+}));
+
+const rankingBoardsLinks = [
+  { label: '2027 综合实力总榜', href: '/ranking/#board-overall', badge: '总榜' },
+  { label: 'IEPL / IPLC 专线榜', href: '/ranking/#board-dedicated', badge: '专线' },
+  { label: '便宜低门槛月付试线榜', href: '/ranking/#board-budget', badge: '月付' },
+  { label: '月重置年付高性价比榜', href: '/ranking/#board-annual', badge: '年付' },
+  { label: '高速大流量套餐吞吐榜', href: '/ranking/#board-high_traffic', badge: '大流' },
+  { label: '一次性不限时备用容灾榜', href: '/ranking/#board-backup_once', badge: '备用' },
+  { label: '第一梯队 · 稳健主力优选', href: '/tier-list/#tier-one', badge: `${summary.tierCounts.tier_one}家` },
+  { label: '第二梯队 · 均衡场景推荐', href: '/tier-list/#tier-two', badge: `${summary.tierCounts.tier_two}家` },
+  { label: '第三梯队 · 轻量试错核验', href: '/tier-list/#tier-three', badge: `${summary.tierCounts.tier_three}家` },
+  { label: '57 档套餐单价对比表', href: '/database/', badge: `${summary.totalPlans}档` },
+];
+---
+
+<!doctype html>
+<html lang={siteConfig.language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${siteConfig.site_name} RSS`}
+      href={`${origin}/feed.xml`}
+    />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={siteConfig.site_name} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <StructuredJsonHead
+      breadcrumbs={!isHome ? breadcrumbs : []}
+      schemas={schemas}
+      pageUrl={canonicalUrl}
+    />
+    <slot name="head" />
+  </head>
+
+  <body class="flex min-h-screen flex-col bg-[#F6F8FA] text-[#1A232D]">
+    <!-- 顶部清冽科技文档主栏：左右对称定宽，中部严格 7 个核心入口居中紧凑排列，首页索引与 2027 排行直接外露，全项 whitespace-nowrap -->
+    <header class="sticky top-0 z-50 border-b border-[#DCE3EA] bg-white/95 backdrop-blur-md">
+      <div class="mx-auto flex max-w-[1320px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+        <!-- 左区：品牌标识 -->
+        <div class="flex shrink-0 items-center gap-2.5 lg:w-48">
+          <a
+            href="/"
+            class="inline-flex items-center gap-2.5 whitespace-nowrap transition-opacity hover:opacity-85"
+          >
+            <img
+              src="/images/mofashangwang-mark.svg"
+              alt={siteConfig.site_name}
+              width="32"
+              height="32"
+              class="h-8 w-8 shrink-0 rounded-lg"
+            />
+            <div class="flex flex-col leading-tight">
+              <span class="text-sm font-extrabold tracking-tight text-[#1A232D] whitespace-nowrap">
+                {siteConfig.site_name}
+              </span>
+              <span class="font-mono text-[10px] font-semibold text-[#0B7A8C] whitespace-nowrap">
+                {siteConfig.edition_label}
+              </span>
+            </div>
+          </a>
+        </div>
+
+        <!-- 桌面居中紧凑 7 项主导航（gap-1.5 ~ gap-2，整体居中，不撑满也不偏斜） -->
+        <nav
+          aria-label="全站主导航"
+          class="mx-auto hidden lg:flex items-center justify-center gap-1.5 xl:gap-2"
+        >
+          <!-- 1. 首页索引（首页清晰变体，直接平铺外露） -->
+          <a
+            href="/"
+            data-top-nav-entry="true"
+            class={`inline-flex shrink-0 items-center rounded-md px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
+              currentPath === '/'
+                ? 'bg-[#0B7A8C] text-white'
+                : 'border border-[#B5DFE6] bg-[#E9F6F8] text-[#075C6B] hover:bg-[#0B7A8C] hover:text-white'
+            }`}
+          >
+            {siteConfig.ui_meta.nav_home_label}
+          </a>
+
+          <!-- 2. 2027 排行（机场排行清晰变体，直接平铺外露） -->
+          <a
+            href="/ranking/"
+            data-top-nav-entry="true"
+            class={`inline-flex shrink-0 items-center rounded-md px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
+              currentPath.startsWith('/ranking')
+                ? 'bg-[#0B7A8C] text-white'
+                : 'border border-[#C2D7EC] bg-[#EDF4FA] text-[#1B5079] hover:bg-[#246A9E] hover:text-white'
+            }`}
+          >
+            {siteConfig.ui_meta.nav_ranking_label}
+          </a>
+
+          <!-- 3. 下拉菜单 1：服务商览（核心总览 + 20 家服务商评测页） -->
+          <div class="relative" data-dd-group>
+            <button
+              type="button"
+              data-top-nav-entry="true"
+              data-dd-trigger
+              aria-expanded="false"
+              class={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                currentPath.startsWith('/providers') ||
+                currentPath.startsWith('/reviews') ||
+                currentPath.startsWith('/methodology')
+                  ? 'bg-[#E9F6F8] text-[#075C6B] font-bold'
+                  : 'text-[#465666] hover:bg-[#EEF2F6] hover:text-[#1A232D]'
+              }`}
+            >
+              <span class="whitespace-nowrap">服务商览</span>
+              <span class="text-[10px] opacity-70 whitespace-nowrap" aria-hidden="true">▾</span>
+            </button>
+
+            <div
+              data-dd-panel
+              class="hidden absolute left-0 top-full z-50 mt-2 w-[660px] max-w-[calc(100vw-2rem)] rounded-lg border border-[#DCE3EA] border-t-2 border-t-[#0B7A8C] bg-white p-4 shadow-xl shadow-[#1A232D]/10"
+            >
+              <div class="grid grid-cols-12 gap-4">
+                <div class="col-span-4 space-y-1 border-r border-[#EEF2F6] pr-3">
+                  <div class="px-2 pb-1 font-mono text-[10px] font-bold text-[#697B8C] whitespace-nowrap">
+                    索引枢纽目录
+                  </div>
+                  <a href="/providers/" class="flex items-center justify-between rounded px-2 py-1.5 text-xs font-bold text-[#1A232D] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]">
+                    <span>20 家服务商总览</span>
+                    <span class="font-mono text-[10px] text-[#0B7A8C]">{summary.totalBrands}家</span>
+                  </a>
+                  <a href="/tier-list/" class="flex items-center justify-between rounded px-2 py-1.5 text-xs font-bold text-[#1A232D] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]">
+                    <span>三梯队实力评级</span>
+                    <span class="font-mono text-[10px] text-[#246A9E]">3梯队</span>
+                  </a>
+                  <a href="/database/" class="flex items-center justify-between rounded px-2 py-1.5 text-xs font-bold text-[#1A232D] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]">
+                    <span>套餐与单价矩阵</span>
+                    <span class="font-mono text-[10px] text-[#697B8C]">{summary.totalPlans}档</span>
+                  </a>
+                  <a href="/compare/" class="flex items-center justify-between rounded px-2 py-1.5 text-xs font-bold text-[#1A232D] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]">
+                    <span>1v1 同档对比</span>
+                    <span class="font-mono text-[10px] text-[#697B8C]">15组</span>
+                  </a>
+                  <a href="/methodology/" class="flex items-center justify-between rounded px-2 py-1.5 text-xs font-semibold text-[#465666] whitespace-nowrap hover:bg-[#EEF2F6] hover:text-[#1A232D]">
+                    <span>四维评分算法</span>
+                    <span class="font-mono text-[10px] text-[#697B8C]">规则</span>
+                  </a>
+                </div>
+
+                <div class="col-span-8 space-y-2">
+                  <div class="flex items-center justify-between border-b border-[#EEF2F6] pb-1.5">
+                    <span class="text-[11px] font-bold text-[#075C6B] whitespace-nowrap">
+                      全部 20 家服务商深度评测详情
+                    </span>
+                    <a href="/providers/" class="text-[11px] font-bold text-[#0B7A8C] whitespace-nowrap hover:underline">
+                      总览视图 →
+                    </a>
+                  </div>
+                  <div class="grid grid-cols-4 gap-1">
+                    {evaluatedCatalog.map((item) => (
+                      <a
+                        href={`/reviews/${item.provider.slug}/`}
+                        class={`rounded border px-2 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors ${
+                          item.effectiveRank === 1
+                            ? 'border-[#B5DFE6] bg-[#E9F6F8] text-[#075C6B] font-bold'
+                            : 'border-[#EEF2F6] bg-[#F6F8FA] text-[#465666] hover:border-[#0B7A8C] hover:bg-white hover:text-[#075C6B]'
+                        }`}
+                      >
+                        #{item.effectiveRank} {item.provider.name}
+                      </a>
+                    ))}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 border-t border-[#EEF2F6] pt-2">
+                    <span class="text-[10px] font-bold text-[#697B8C] whitespace-nowrap">主力直达：</span>
+                    {featuredSix.map((item) => (
+                      <a
+                        href={`/reviews/${item.provider.slug}/`}
+                        class="rounded border border-[#DCE3EA] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#1A232D] whitespace-nowrap hover:border-[#0B7A8C] hover:text-[#0B7A8C]"
+                      >
+                        {item.provider.name}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. 下拉菜单 2：榜单梯队（6 维排行 + 3 梯队 + 资费对比） -->
+          <div class="relative" data-dd-group>
+            <button
+              type="button"
+              data-top-nav-entry="true"
+              data-dd-trigger
+              aria-expanded="false"
+              class={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                currentPath.startsWith('/tier-list') || currentPath.startsWith('/database')
+                  ? 'bg-[#E9F6F8] text-[#075C6B] font-bold'
+                  : 'text-[#465666] hover:bg-[#EEF2F6] hover:text-[#1A232D]'
+              }`}
+            >
+              <span class="whitespace-nowrap">榜单梯队</span>
+              <span class="text-[10px] opacity-70 whitespace-nowrap" aria-hidden="true">▾</span>
+            </button>
+
+            <div
+              data-dd-panel
+              class="hidden absolute left-0 top-full z-50 mt-2 w-[520px] max-w-[calc(100vw-2rem)] rounded-lg border border-[#DCE3EA] border-t-2 border-t-[#0B7A8C] bg-white p-4 shadow-xl shadow-[#1A232D]/10"
+            >
+              <div class="mb-2.5 flex items-center justify-between border-b border-[#EEF2F6] pb-2">
+                <span class="text-xs font-bold text-[#1A232D] whitespace-nowrap">
+                  六维排行榜、三梯队评级与 57 档套餐精算
+                </span>
+                <a href="/ranking/" class="text-[11px] font-bold text-[#0B7A8C] whitespace-nowrap hover:underline">
+                  完整排行 →
+                </a>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                {rankingBoardsLinks.map((sub) => (
+                  <a
+                    href={sub.href}
+                    class="flex items-center justify-between gap-2 rounded border border-[#EEF2F6] bg-[#F6F8FA] px-2.5 py-1.5 text-xs font-semibold text-[#1A232D] whitespace-nowrap transition-colors hover:border-[#B5DFE6] hover:bg-[#E9F6F8] hover:text-[#075C6B]"
+                  >
+                    <span class="whitespace-nowrap">{sub.label}</span>
+                    <span class="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#0B7A8C] whitespace-nowrap">
+                      {sub.badge}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. 下拉菜单 3：场景专题（8 大用网场景专题） -->
+          <div class="relative" data-dd-group>
+            <button
+              type="button"
+              data-top-nav-entry="true"
+              data-dd-trigger
+              aria-expanded="false"
+              class={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                currentPath.startsWith('/recommend')
+                  ? 'bg-[#E9F6F8] text-[#075C6B] font-bold'
+                  : 'text-[#465666] hover:bg-[#EEF2F6] hover:text-[#1A232D]'
+              }`}
+            >
+              <span class="whitespace-nowrap">场景专题</span>
+              <span class="text-[10px] opacity-70 whitespace-nowrap" aria-hidden="true">▾</span>
+            </button>
+
+            <div
+              data-dd-panel
+              class="hidden absolute left-1/2 top-full z-50 mt-2 w-[500px] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg border border-[#DCE3EA] border-t-2 border-t-[#0B7A8C] bg-white p-4 shadow-xl shadow-[#1A232D]/10"
+            >
+              <div class="mb-2.5 flex items-center justify-between border-b border-[#EEF2F6] pb-2">
+                <span class="text-xs font-bold text-[#1A232D] whitespace-nowrap">
+                  2027 八大高频用网场景专题选型
+                </span>
+                <a href="/recommend/" class="text-[11px] font-bold text-[#0B7A8C] whitespace-nowrap hover:underline">
+                  专题总览 →
+                </a>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                {topicMenuItems.map((tp) => (
+                  <a
+                    href={tp.href}
+                    class="flex items-center justify-between gap-2 rounded border border-[#EEF2F6] bg-[#F6F8FA] px-3 py-2 text-xs transition-colors hover:border-[#B5DFE6] hover:bg-[#E9F6F8]"
+                  >
+                    <span class="font-bold text-[#1A232D] whitespace-nowrap">{tp.label}</span>
+                    <span class="font-mono text-[10px] text-[#075C6B] whitespace-nowrap">{tp.keyword}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. 下拉菜单 4：1v1 对比（15 组横向对决） -->
+          <div class="relative" data-dd-group>
+            <button
+              type="button"
+              data-top-nav-entry="true"
+              data-dd-trigger
+              aria-expanded="false"
+              class={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                currentPath.startsWith('/compare')
+                  ? 'bg-[#E9F6F8] text-[#075C6B] font-bold'
+                  : 'text-[#465666] hover:bg-[#EEF2F6] hover:text-[#1A232D]'
+              }`}
+            >
+              <span class="whitespace-nowrap">1v1 对比</span>
+              <span class="text-[10px] opacity-70 whitespace-nowrap" aria-hidden="true">▾</span>
+            </button>
+
+            <div
+              data-dd-panel
+              class="hidden absolute right-0 top-full z-50 mt-2 w-[560px] max-w-[calc(100vw-2rem)] rounded-lg border border-[#DCE3EA] border-t-2 border-t-[#0B7A8C] bg-white p-4 shadow-xl shadow-[#1A232D]/10"
+            >
+              <div class="mb-2.5 flex items-center justify-between border-b border-[#EEF2F6] pb-2">
+                <span class="text-xs font-bold text-[#1A232D] whitespace-nowrap">
+                  主力 6 强全部 15 组 1v1 横向实测对照
+                </span>
+                <a href="/compare/" class="text-[11px] font-bold text-[#0B7A8C] whitespace-nowrap hover:underline">
+                  进入对比中心 →
+                </a>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                {allComparePairs.map((pair) => (
+                  <a
+                    href={`/compare/${pair.pairSlug}/`}
+                    class="rounded border border-[#EEF2F6] bg-[#F6F8FA] px-2.5 py-1.5 text-[11px] font-semibold text-[#465666] whitespace-nowrap transition-colors hover:border-[#B5DFE6] hover:bg-[#E9F6F8] hover:text-[#075C6B]"
+                  >
+                    {pair.left.provider.name} vs {pair.right.provider.name}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. 下拉菜单 5：实操文档（24 篇技术文档 + 站内规范与 @swbl1100） -->
+          <div class="relative" data-dd-group>
+            <button
+              type="button"
+              data-top-nav-entry="true"
+              data-dd-trigger
+              aria-expanded="false"
+              class={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                currentPath.startsWith('/guides') ||
+                currentPath.startsWith('/clients') ||
+                currentPath.startsWith('/issues') ||
+                currentPath.startsWith('/about') ||
+                currentPath.startsWith('/changelog') ||
+                currentPath.startsWith('/disclaimer')
+                  ? 'bg-[#E9F6F8] text-[#075C6B] font-bold'
+                  : 'text-[#465666] hover:bg-[#EEF2F6] hover:text-[#1A232D]'
+              }`}
+            >
+              <span class="whitespace-nowrap">实操文档</span>
+              <span class="text-[10px] opacity-70 whitespace-nowrap" aria-hidden="true">▾</span>
+            </button>
+
+            <div
+              data-dd-panel
+              class="hidden absolute right-0 top-full z-50 mt-2 w-[720px] max-w-[calc(100vw-2rem)] rounded-lg border border-[#DCE3EA] border-t-2 border-t-[#0B7A8C] bg-white p-4 shadow-xl shadow-[#1A232D]/10"
+            >
+              <div class="grid grid-cols-3 gap-4">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between border-b border-[#EEF2F6] pb-1.5">
+                    <a href="/guides/" class="text-xs font-bold text-[#075C6B] whitespace-nowrap hover:underline">
+                      评测与实操指南
+                    </a>
+                    <span class="font-mono text-[10px] text-[#697B8C] whitespace-nowrap">12 篇</span>
+                  </div>
+                  <div class="space-y-1">
+                    {deepGuides.map((g) => (
+                      <a
+                        href={`/guides/${g.slug}/`}
+                        class="block truncate rounded px-2 py-1 text-[11px] font-medium text-[#465666] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]"
+                        title={g.title}
+                      >
+                        {g.category} · {g.title.replace(/^2027\s*/, '').slice(0, 14)}
+                      </a>
+                    ))}
+                    {practiceTutorials.map((t) => (
+                      <a
+                        href={`/guides/${t.slug}/`}
+                        class="block truncate rounded px-2 py-1 text-[11px] font-medium text-[#697B8C] whitespace-nowrap hover:bg-[#EDF4FA] hover:text-[#1B5079]"
+                        title={t.title}
+                      >
+                        {t.category} · {t.title.replace(/^2027\s*/, '').slice(0, 14)}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between border-b border-[#EEF2F6] pb-1.5">
+                    <a href="/clients/" class="text-xs font-bold text-[#1B5079] whitespace-nowrap hover:underline">
+                      客户端调优文档
+                    </a>
+                    <span class="font-mono text-[10px] text-[#697B8C] whitespace-nowrap">6 篇</span>
+                  </div>
+                  <div class="space-y-1">
+                    {clientManuals.map((c) => (
+                      <a
+                        href={`/clients/${c.slug}/`}
+                        class="block truncate rounded px-2 py-1 text-[11px] font-medium text-[#465666] whitespace-nowrap hover:bg-[#EDF4FA] hover:text-[#1B5079]"
+                        title={c.title}
+                      >
+                        {c.category} · {c.title.replace(/^2027\s*/, '').slice(0, 14)}
+                      </a>
+                    ))}
+                  </div>
+
+                  <div class="mt-3 border-t border-[#EEF2F6] pt-2.5 space-y-1">
+                    <div class="px-1 text-[10px] font-bold text-[#697B8C] whitespace-nowrap">站务与勘误说明</div>
+                    <div class="grid grid-cols-2 gap-1">
+                      <a href="/about/" class="rounded bg-[#F6F8FA] px-2 py-1 text-center text-[11px] font-semibold text-[#1A232D] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]">关于本站</a>
+                      <a href="/changelog/" class="rounded bg-[#F6F8FA] px-2 py-1 text-center text-[11px] font-semibold text-[#1A232D] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]">更新日志</a>
+                      <a href="/disclaimer/" class="rounded bg-[#F6F8FA] px-2 py-1 text-center text-[11px] font-semibold text-[#1A232D] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]">合规声明</a>
+                      <a href="/search/" class="rounded bg-[#1A232D] px-2 py-1 text-center text-[11px] font-bold text-white whitespace-nowrap hover:bg-[#0B7A8C]">站内检索</a>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between border-b border-[#EEF2F6] pb-1.5">
+                    <a href="/issues/" class="text-xs font-bold text-[#1A232D] whitespace-nowrap hover:underline">
+                      故障排查手册
+                    </a>
+                    <span class="font-mono text-[10px] text-[#697B8C] whitespace-nowrap">6 篇</span>
+                  </div>
+                  <div class="space-y-1">
+                    {issueManuals.map((iss) => (
+                      <a
+                        href={`/issues/${iss.slug}/`}
+                        class="block truncate rounded px-2 py-1 text-[11px] font-medium text-[#465666] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]"
+                        title={iss.title}
+                      >
+                        {iss.category} · {iss.title.replace(/^2027\s*/, '').slice(0, 14)}
+                      </a>
+                    ))}
+                  </div>
+
+                  <div class="mt-3 rounded border border-[#B5DFE6] bg-[#E9F6F8]/70 p-2.5 space-y-1">
+                    <div class="text-[10px] font-bold text-[#075C6B] whitespace-nowrap">技术反馈与勘误渠道</div>
+                    <a
+                      href={siteConfig.telegram.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center font-mono text-xs font-bold text-[#0B7A8C] whitespace-nowrap hover:underline"
+                    >
+                      Telegram {siteConfig.telegram.handle} →
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+
+        <!-- 移动端简洁外露核心入口（确保小屏也直接露出首页索引与 2027 排行） -->
+        <div class="flex items-center gap-1.5 lg:hidden">
+          <a
+            href="/"
+            class={`rounded-md px-2 py-1 text-xs font-bold whitespace-nowrap ${
+              currentPath === '/' ? 'bg-[#0B7A8C] text-white' : 'bg-[#E9F6F8] text-[#075C6B]'
+            }`}
+          >
+            {siteConfig.ui_meta.nav_home_label}
+          </a>
+          <a
+            href="/ranking/"
+            class={`rounded-md px-2 py-1 text-xs font-bold whitespace-nowrap ${
+              currentPath.startsWith('/ranking') ? 'bg-[#0B7A8C] text-white' : 'bg-[#EDF4FA] text-[#1B5079]'
+            }`}
+          >
+            {siteConfig.ui_meta.nav_ranking_label}
+          </a>
+          <button
+            id="td-mobile-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="td-mobile-drawer"
+            class="cursor-pointer rounded-md border border-[#DCE3EA] bg-[#F6F8FA] px-2.5 py-1 text-xs font-bold text-[#1A232D] whitespace-nowrap"
+          >
+            导航目录
+          </button>
+        </div>
+
+        <!-- 右区：站内检索与 Telegram 反馈入口 -->
+        <div class="hidden lg:flex lg:w-48 shrink-0 items-center justify-end gap-2">
+          <a
+            href="/search/"
+            class="inline-flex items-center rounded-md border border-[#DCE3EA] bg-[#F6F8FA] px-2.5 py-1.5 text-xs font-semibold text-[#1A232D] whitespace-nowrap transition-colors hover:border-[#0B7A8C] hover:text-[#0B7A8C]"
+          >
+            检索
+          </a>
+          <a
+            href={siteConfig.telegram.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center rounded-md border border-[#B5DFE6] bg-[#E9F6F8] px-2.5 py-1.5 font-mono text-[11px] font-bold text-[#075C6B] whitespace-nowrap transition-colors hover:bg-[#0B7A8C] hover:text-white"
+          >
+            {siteConfig.telegram.handle}
+          </a>
+        </div>
+      </div>
+
+      <!-- 移动端展开抽屉菜单 -->
+      <div id="td-mobile-drawer" class="hidden border-t border-[#DCE3EA] bg-white px-4 py-4 lg:hidden">
+        <div class="grid gap-4 sm:grid-cols-2 text-xs">
+          <div class="space-y-1.5">
+            <div class="font-mono text-[10px] font-bold text-[#697B8C]">核心索引与梯队</div>
+            <div class="flex flex-wrap gap-1.5">
+              <a href="/providers/" class="rounded border border-[#DCE3EA] bg-[#F6F8FA] px-2.5 py-1 font-semibold text-[#1A232D] whitespace-nowrap">20 家服务商</a>
+              <a href="/tier-list/" class="rounded border border-[#DCE3EA] bg-[#F6F8FA] px-2.5 py-1 font-semibold text-[#1A232D] whitespace-nowrap">三梯队评级</a>
+              <a href="/database/" class="rounded border border-[#DCE3EA] bg-[#F6F8FA] px-2.5 py-1 font-semibold text-[#1A232D] whitespace-nowrap">套餐单价表</a>
+              <a href="/compare/" class="rounded border border-[#DCE3EA] bg-[#F6F8FA] px-2.5 py-1 font-semibold text-[#1A232D] whitespace-nowrap">1v1 对比</a>
+              <a href="/recommend/" class="rounded border border-[#DCE3EA] bg-[#F6F8FA] px-2.5 py-1 font-semibold text-[#1A232D] whitespace-nowrap">8 大场景专题</a>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="font-mono text-[10px] font-bold text-[#697B8C]">技术文档与工具</div>
+            <div class="flex flex-wrap gap-1.5">
+              <a href="/guides/" class="rounded border border-[#DCE3EA] bg-[#F6F8FA] px-2.5 py-1 font-semibold text-[#1A232D] whitespace-nowrap">评测指南</a>
+              <a href="/clients/" class="rounded border border-[#DCE3EA] bg-[#F6F8FA] px-2.5 py-1 font-semibold text-[#1A232D] whitespace-nowrap">客户端文档</a>
+              <a href="/issues/" class="rounded border border-[#DCE3EA] bg-[#F6F8FA] px-2.5 py-1 font-semibold text-[#1A232D] whitespace-nowrap">排障手册</a>
+              <a href="/search/" class="rounded border border-[#DCE3EA] bg-[#F6F8FA] px-2.5 py-1 font-semibold text-[#1A232D] whitespace-nowrap">站内检索</a>
+              <a
+                href={siteConfig.telegram.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="rounded border border-[#B5DFE6] bg-[#E9F6F8] px-2.5 py-1 font-mono font-bold text-[#075C6B] whitespace-nowrap"
+              >
+                TG {siteConfig.telegram.handle}
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 二级文档上下文锚点条（内页面包屑 / 多节页跳转锚点） -->
+    {((!isHome && breadcrumbs.length > 0) || anchorLinks.length > 0) && (
+      <div class="border-b border-[#DCE3EA] bg-[#EEF2F6]/80">
+        <div class="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-2.5 px-4 py-2 text-xs sm:px-6">
+          {!isHome && breadcrumbs.length > 0 ? (
+            <nav aria-label="面包屑导航" class="flex flex-wrap items-center gap-1.5 text-[#697B8C]">
+              {breadcrumbs.map((crumb, idx) => (
+                <>
+                  {idx > 0 && <span class="text-[#B8C5D3]">/</span>}
+                  {crumb.href ? (
+                    <a href={crumb.href} class="font-medium text-[#465666] whitespace-nowrap hover:text-[#0B7A8C]">
+                      {crumb.label}
+                    </a>
+                  ) : (
+                    <span class="font-bold text-[#1A232D] whitespace-nowrap">{crumb.label}</span>
+                  )}
+                </>
+              ))}
+            </nav>
+          ) : (
+            <span class="font-mono text-[11px] font-semibold text-[#465666] whitespace-nowrap">
+              DOC-INDEX // 快速章节定位
+            </span>
+          )}
+
+          {anchorLinks.length > 0 && (
+            <div class="flex items-center gap-1.5 overflow-x-auto">
+              {anchorLinks.map((a) => (
+                <a
+                  href={`#${a.id}`}
+                  class="shrink-0 rounded border border-[#DCE3EA] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#465666] whitespace-nowrap transition-colors hover:border-[#0B7A8C] hover:text-[#075C6B]"
+                >
+                  {a.label}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    )}
+
+    <!-- 主文档工作区（清爽单壳主画布，无常驻重侧栏） -->
+    <main class="mx-auto w-full max-w-[1320px] flex-1 space-y-8 px-4 py-6 sm:px-6 sm:py-8">
+      <slot />
+    </main>
+
+    <!-- 科技文档风格底栏（完整包含 Telegram @swbl1100 入口） -->
+    <footer class="mt-8 border-t border-[#DCE3EA] bg-white">
+      <div class="mx-auto max-w-[1320px] px-4 py-8 sm:px-6 space-y-6">
+        <div class="grid gap-6 md:grid-cols-12">
+          <div class="md:col-span-4 space-y-2.5">
+            <a href="/" class="inline-flex items-center gap-2 whitespace-nowrap">
+              <img
+                src="/images/mofashangwang-mark.svg"
+                alt={siteConfig.site_name}
+                width="26"
+                height="26"
+                class="h-6.5 w-6.5 rounded"
+              />
+              <span class="text-sm font-extrabold text-[#1A232D] whitespace-nowrap">{siteConfig.site_name}</span>
+            </a>
+            <p class="text-xs leading-relaxed text-[#465666]">
+              {siteConfig.site_tagline}
+            </p>
+            <div class="pt-1">
+              <a
+                href={siteConfig.telegram.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 rounded-md border border-[#B5DFE6] bg-[#E9F6F8] px-3 py-1.5 font-mono text-xs font-bold text-[#075C6B] whitespace-nowrap transition-colors hover:bg-[#0B7A8C] hover:text-white"
+              >
+                <span>Telegram 技术联系与勘误：{siteConfig.telegram.handle}</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="md:col-span-3 space-y-2 text-xs">
+            <div class="font-bold text-[#1A232D] whitespace-nowrap">核心排行与专题</div>
+            <ul class="space-y-1.5 text-[#465666]">
+              <li><a href="/" class="hover:text-[#0B7A8C] whitespace-nowrap">{siteConfig.ui_meta.nav_home_label}</a></li>
+              <li><a href="/ranking/" class="hover:text-[#0B7A8C] whitespace-nowrap">{siteConfig.ui_meta.nav_ranking_label}（6 维榜单）</a></li>
+              <li><a href="/tier-list/" class="hover:text-[#0B7A8C] whitespace-nowrap">三梯队稳健评级</a></li>
+              <li><a href="/providers/" class="hover:text-[#0B7A8C] whitespace-nowrap">20 家服务商总览</a></li>
+              <li><a href="/database/" class="hover:text-[#0B7A8C] whitespace-nowrap">57 档套餐单价对比</a></li>
+            </ul>
+          </div>
+
+          <div class="md:col-span-3 space-y-2 text-xs">
+            <div class="font-bold text-[#1A232D] whitespace-nowrap">场景、对比与技术文档</div>
+            <ul class="space-y-1.5 text-[#465666]">
+              <li><a href="/recommend/" class="hover:text-[#0B7A8C] whitespace-nowrap">8 大高频用网场景专题</a></li>
+              <li><a href="/compare/" class="hover:text-[#0B7A8C] whitespace-nowrap">主力 6 强 1v1 对比</a></li>
+              <li><a href="/guides/" class="hover:text-[#0B7A8C] whitespace-nowrap">架构原理与实操指南</a></li>
+              <li><a href="/clients/" class="hover:text-[#0B7A8C] whitespace-nowrap">主流客户端调优文档</a></li>
+              <li><a href="/issues/" class="hover:text-[#0B7A8C] whitespace-nowrap">常见故障排查手册</a></li>
+            </ul>
+          </div>
+
+          <div class="md:col-span-2 space-y-2 text-xs">
+            <div class="font-bold text-[#1A232D] whitespace-nowrap">文档合规与订阅</div>
+            <ul class="space-y-1.5 text-[#465666]">
+              <li><a href="/methodology/" class="hover:text-[#0B7A8C] whitespace-nowrap">评测模型与口径</a></li>
+              <li><a href="/about/" class="hover:text-[#0B7A8C] whitespace-nowrap">关于本站</a></li>
+              <li><a href="/changelog/" class="hover:text-[#0B7A8C] whitespace-nowrap">数据更新日志</a></li>
+              <li><a href="/disclaimer/" class="hover:text-[#0B7A8C] whitespace-nowrap">中立披露声明</a></li>
+              <li><a href="/sitemap.xml" class="hover:text-[#0B7A8C] whitespace-nowrap">网站地图 (/sitemap.xml)</a></li>
+              <li><a href="/feed.xml" class="hover:text-[#0B7A8C] whitespace-nowrap">RSS 订阅 (/feed.xml)</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#EEF2F6] pt-4 text-[11px] text-[#697B8C]">
+          <span>{siteConfig.disclosure.footer_disclaimer}</span>
+          <span class="font-mono whitespace-nowrap">© {siteConfig.default_year} {siteConfig.site_name} · {siteConfig.domain}</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const ddGroups = Array.from(document.querySelectorAll('[data-dd-group]'));
+      let closeTimer = 0;
+
+      function clampPanelToViewport(panel) {
+        panel.style.marginLeft = '';
+        const rect = panel.getBoundingClientRect();
+        const pad = 16;
+        if (rect.left < pad) {
+          panel.style.marginLeft = `${pad - rect.left}px`;
+        } else if (rect.right > window.innerWidth - pad) {
+          panel.style.marginLeft = `${window.innerWidth - pad - rect.right}px`;
+        }
+      }
+
+      function closeAllDropdowns(exceptGroup) {
+        ddGroups.forEach((grp) => {
+          if (grp === exceptGroup) return;
+          const btn = grp.querySelector('[data-dd-trigger]');
+          const panel = grp.querySelector('[data-dd-panel]');
+          panel?.classList.add('hidden');
+          btn?.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      function openDropdown(grp) {
+        window.clearTimeout(closeTimer);
+        closeAllDropdowns(grp);
+        const trigger = grp.querySelector('[data-dd-trigger]');
+        const panel = grp.querySelector('[data-dd-panel]');
+        if (!trigger || !panel) return;
+        panel.classList.remove('hidden');
+        trigger.setAttribute('aria-expanded', 'true');
+        clampPanelToViewport(panel);
+      }
+
+      ddGroups.forEach((grp) => {
+        const trigger = grp.querySelector('[data-dd-trigger]');
+        const panel = grp.querySelector('[data-dd-panel]');
+        if (!trigger || !panel) return;
+
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = !panel.classList.contains('hidden');
+          if (isOpen) {
+            closeAllDropdowns();
+          } else {
+            openDropdown(grp);
+          }
+        });
+
+        grp.addEventListener('mouseenter', () => {
+          openDropdown(grp);
+        });
+
+        grp.addEventListener('mouseleave', () => {
+          window.clearTimeout(closeTimer);
+          closeTimer = window.setTimeout(() => closeAllDropdowns(), 160);
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        const target = e.target;
+        if (target instanceof Element) {
+          const copyBtn = target.closest('[data-copy-code]');
+          if (copyBtn) {
+            const code = copyBtn.getAttribute('data-copy-code') || '';
+            if (code) {
+              const prev = copyBtn.textContent;
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).catch(() => {});
+              }
+              copyBtn.textContent = code.length > 16 ? '已复制片段' : `已复制 ${code}`;
+              setTimeout(() => {
+                copyBtn.textContent = prev;
+              }, 1400);
+            }
+            return;
+          }
+        }
+        if (target instanceof Node && ddGroups.some((g) => g.contains(target))) return;
+        closeAllDropdowns();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllDropdowns();
+      });
+
+      const mobileBtn = document.getElementById('td-mobile-toggle');
+      const mobileDrawer = document.getElementById('td-mobile-drawer');
+      mobileBtn?.addEventListener('click', () => {
+        const hidden = mobileDrawer?.classList.toggle('hidden');
+        mobileBtn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+      });
+    </script>
+  </body>
+</html>

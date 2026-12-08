@@ -1,0 +1,126 @@
+---
+import NextActionBox from '../../components/NextActionBox.astro';
+import NoticeDisclosurePanel from '../../components/NoticeDisclosurePanel.astro';
+import DocShell from '../../layouts/DocShell.astro';
+import { siteConfig } from '../../lib/docs-store.ts';
+
+const pageTitle = `站内极速检索：2027 稳定机场服务商、专题与 24 篇技术文档搜索 · ${siteConfig.site_name}`;
+const pageDescription =
+  '在 2027魔法上网全站快速检索服务商名称、IEPL/IPLC 专线类型、VLESS/Trojan 协议、优惠码以及 24 篇客户端调优与排障技术文档。';
+---
+
+<DocShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/search/"
+  breadcrumbs={[
+    { label: siteConfig.ui_meta.nav_home_label, href: '/' },
+    { label: '站内检索' },
+  ]}
+>
+  <section class="rounded-lg border border-[#DCE3EA] border-t-[3px] border-t-[#0B7A8C] bg-white p-6 space-y-4">
+    <span class="rounded border border-[#B5DFE6] bg-[#E9F6F8] px-2.5 py-0.5 font-mono text-xs font-bold text-[#075C6B] whitespace-nowrap">
+      SEARCH INDEX · 2027
+    </span>
+    <h1 class="text-2xl font-extrabold text-[#1A232D] sm:text-3xl">
+      站内极速检索：服务商、专题与技术文档
+    </h1>
+    <div class="flex flex-col gap-2 sm:flex-row">
+      <input
+        id="td-search-input"
+        type="search"
+        placeholder="输入关键词，例如：环球梯、IEPL、HQ66、Clash、Shadowrocket、AI..."
+        class="flex-1 rounded-md border border-[#DCE3EA] bg-[#F6F8FA] px-4 py-2.5 text-sm text-[#1A232D] placeholder-[#697B8C] focus:border-[#0B7A8C] focus:bg-white focus:outline-none"
+      />
+      <button
+        id="td-search-btn"
+        type="button"
+        class="cursor-pointer rounded-md bg-[#0B7A8C] px-5 py-2.5 text-xs font-bold text-white whitespace-nowrap hover:bg-[#075C6B]"
+      >
+        立即检索
+      </button>
+    </div>
+    <p id="td-search-status" class="font-mono text-xs text-[#697B8C]">
+      正在准备全站索引...
+    </p>
+  </section>
+
+  <section id="td-search-results" class="grid gap-3 md:grid-cols-2"></section>
+
+  <NextActionBox />
+  <NoticeDisclosurePanel />
+</DocShell>
+
+<script>
+  const input = document.getElementById('td-search-input');
+  const btn = document.getElementById('td-search-btn');
+  const statusEl = document.getElementById('td-search-status');
+  const resultsEl = document.getElementById('td-search-results');
+
+  let indexRows = [];
+
+  function escapeHtml(s) {
+    return String(s)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+  }
+
+  function renderResults(query) {
+    if (!resultsEl || !statusEl) return;
+    const q = query.trim().toLowerCase();
+    const matched = q
+      ? indexRows.filter((r) =>
+          `${r.title} ${r.summary} ${r.keywords} ${r.type}`.toLowerCase().includes(q),
+        )
+      : indexRows.slice(0, 16);
+
+    statusEl.textContent = q
+      ? `关键词「${query}」共命中 ${matched.length} 条记录`
+      : `当前已展示全部 ${indexRows.length} 条索引中的前 16 条，请输入关键词缩小范围`;
+
+    if (matched.length === 0) {
+      resultsEl.innerHTML =
+        '<div class="col-span-full rounded-lg border border-[#DCE3EA] bg-white p-6 text-center text-xs text-[#697B8C]">未找到匹配内容，请尝试更换品牌名、协议或客户端关键词。</div>';
+      return;
+    }
+
+    resultsEl.innerHTML = matched
+      .map(
+        (item) => `<a href="${escapeHtml(item.url)}" class="flex flex-col justify-between gap-2 rounded-lg border border-[#DCE3EA] bg-white p-4 transition-colors hover:border-[#0B7A8C]">
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span class="rounded bg-[#E9F6F8] px-2 py-0.5 font-bold text-[#075C6B] whitespace-nowrap">${escapeHtml(item.type)}</span>
+            <span class="font-mono text-[#697B8C] whitespace-nowrap">${escapeHtml(item.url)}</span>
+          </div>
+          <div class="text-sm font-bold text-[#1A232D]">${escapeHtml(item.title)}</div>
+          <p class="text-xs leading-relaxed text-[#465666] line-clamp-2">${escapeHtml(item.summary)}</p>
+        </a>`,
+      )
+      .join('');
+  }
+
+  async function initSearch() {
+    try {
+      const res = await fetch('/search-index.json');
+      indexRows = await res.json();
+      const params = new URLSearchParams(window.location.search);
+      const initQ = params.get('q') || '';
+      if (input instanceof HTMLInputElement && initQ) {
+        input.value = initQ;
+      }
+      renderResults(initQ);
+    } catch {
+      if (statusEl) statusEl.textContent = '索引加载失败，请刷新页面重试。';
+    }
+  }
+
+  input?.addEventListener('input', () => {
+    if (input instanceof HTMLInputElement) renderResults(input.value);
+  });
+  btn?.addEventListener('click', () => {
+    if (input instanceof HTMLInputElement) renderResults(input.value);
+  });
+
+  initSearch();
+</script>
