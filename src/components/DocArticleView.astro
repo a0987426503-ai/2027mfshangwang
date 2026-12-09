@@ -159,9 +159,9 @@ const { doc, groupLabel, backHref, backLabel, relatedDocs = [] } = Astro.props;
           {relatedDocs.map((rel) => (
             <a
               href={rel.href}
-              class="flex items-center justify-between gap-3 rounded-md border border-[#DCE3EA] bg-[#F6F8FA] px-3.5 py-2.5 text-xs transition-colors hover:border-[#0B7A8C] hover:bg-white"
+              class="flex items-start justify-between gap-3 rounded-md border border-[#DCE3EA] bg-[#F6F8FA] px-3.5 py-2.5 text-xs transition-colors hover:border-[#0B7A8C] hover:bg-white"
             >
-              <span class="font-semibold text-[#1A232D] truncate">{rel.title}</span>
+              <span class="font-semibold leading-snug text-[#1A232D]">{rel.title}</span>
               <span class="shrink-0 rounded bg-[#E9F6F8] px-2 py-0.5 text-[10px] font-bold text-[#075C6B] whitespace-nowrap">
                 {rel.category}
               </span>

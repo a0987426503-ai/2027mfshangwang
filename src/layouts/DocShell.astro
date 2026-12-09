@@ -1,21 +1,8 @@
 ---
 import '../styles/turquoise-docs.css';
 import StructuredJsonHead from '../components/StructuredJsonHead.astro';
-import {
-  clientManuals,
-  deepGuides,
-  issueManuals,
-  practiceTutorials,
-  rawTopics,
-  siteConfig,
-} from '../lib/docs-store.ts';
-import { getShortTopicLabel } from '../lib/docs-format.ts';
-import {
-  evaluatedCatalog,
-  featuredSix,
-  getComparePairs,
-  getPortalSummary,
-} from '../lib/evaluation-engine.ts';
+import { getSeededNavigationData } from '../lib/docs-nav.ts';
+import { siteConfig } from '../lib/docs-store.ts';
 import { getSiteOrigin } from '../lib/site-origin.ts';
 import type { BreadcrumbItem, JsonLdRecord, SectionAnchor } from '../types/docs.ts';
 
@@ -50,28 +37,18 @@ const pageTitle = title.includes(siteConfig.site_name)
 const currentPath = Astro.url.pathname;
 const isHome = normPath === '/';
 
-const summary = getPortalSummary();
-const tierOneProviders = evaluatedCatalog.filter((e) => e.tierCode === 'tier_one');
-const allComparePairs = getComparePairs();
-const topicMenuItems = rawTopics.map((t) => ({
-  slug: t.slug,
-  label: getShortTopicLabel(t.slug, t.title),
-  href: `/recommend/${t.slug}/`,
-  keyword: t.target_keywords[0],
-}));
-
-const rankingBoardsLinks = [
-  { label: '2027 综合实力总榜', href: '/ranking/overall/', badge: '总榜' },
-  { label: 'IEPL / IPLC 专线榜', href: '/ranking/dedicated/', badge: '专线' },
-  { label: '便宜低门槛月付试线榜', href: '/ranking/budget/', badge: '月付' },
-  { label: '月重置年付高性价比榜', href: '/ranking/annual/', badge: '年付' },
-  { label: '高速大流量套餐吞吐榜', href: '/ranking/high-traffic/', badge: '大流' },
-  { label: '一次性不限时备用容灾榜', href: '/ranking/backup-once/', badge: '备用' },
-  { label: '第一梯队 · 稳健主力优选', href: '/tier-list/tier-one/', badge: `${summary.tierCounts.tier_one}家` },
-  { label: '第二梯队 · 均衡场景推荐', href: '/tier-list/tier-two/', badge: `${summary.tierCounts.tier_two}家` },
-  { label: '第三梯队 · 轻量试错核验', href: '/tier-list/tier-three/', badge: `${summary.tierCounts.tier_three}家` },
-  { label: '57 档套餐单价对比表', href: '/database/', badge: `${summary.totalPlans}档` },
-];
+const {
+  summary,
+  tierOneBrands,
+  tierTwoBrands,
+  tierThreeBrands,
+  orderedBoardLinks,
+  tierUtilityLinks,
+  topicStreams,
+  championPairs,
+  crossPairs,
+  docWorkflowModules,
+} = getSeededNavigationData();
 ---
 
 <!doctype html>
@@ -168,7 +145,7 @@ const rankingBoardsLinks = [
             {siteConfig.ui_meta.nav_ranking_label}
           </a>
 
-          <!-- 3. 下拉菜单 1：服务商览（核心总览 + 20 家服务商评测页） -->
+          <!-- 3. 下拉菜单 1：梯队品牌（按三梯队分组流呈现全站 20 家 + 枢纽直达） -->
           <div class="relative" data-dd-group>
             <button
               type="button"
@@ -183,72 +160,77 @@ const rankingBoardsLinks = [
                   : 'text-[#465666] hover:bg-[#EEF2F6] hover:text-[#1A232D]'
               }`}
             >
-              <span class="whitespace-nowrap">服务商览</span>
+              <span class="whitespace-nowrap">梯队品牌</span>
               <span class="text-[10px] opacity-70 whitespace-nowrap" aria-hidden="true">▾</span>
             </button>
 
             <div
               data-dd-panel
-              class="hidden absolute left-0 top-full z-50 mt-2 w-[660px] max-w-[calc(100vw-2rem)] rounded-lg border border-[#DCE3EA] border-t-2 border-t-[#0B7A8C] bg-white p-4 shadow-xl shadow-[#1A232D]/10"
+              class="hidden absolute left-0 top-full z-50 mt-2 w-[700px] max-w-[calc(100vw-2rem)] rounded-lg border border-[#DCE3EA] border-t-2 border-t-[#0B7A8C] bg-white p-4 shadow-xl shadow-[#1A232D]/10 space-y-3"
             >
-              <div class="grid grid-cols-12 gap-4">
-                <div class="col-span-4 space-y-1 border-r border-[#EEF2F6] pr-3">
-                  <div class="px-2 pb-1 font-mono text-[10px] font-bold text-[#697B8C] whitespace-nowrap">
-                    索引枢纽目录
-                  </div>
-                  <a href="/providers/" class="flex items-center justify-between rounded px-2 py-1.5 text-xs font-bold text-[#1A232D] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]">
-                    <span>20 家服务商总览</span>
-                    <span class="font-mono text-[10px] text-[#0B7A8C]">{summary.totalBrands}家</span>
-                  </a>
-                  <a href="/tier-list/" class="flex items-center justify-between rounded px-2 py-1.5 text-xs font-bold text-[#1A232D] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]">
-                    <span>三梯队实力评级</span>
-                    <span class="font-mono text-[10px] text-[#246A9E]">3梯队</span>
-                  </a>
-                  <a href="/database/" class="flex items-center justify-between rounded px-2 py-1.5 text-xs font-bold text-[#1A232D] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]">
-                    <span>套餐与单价矩阵</span>
-                    <span class="font-mono text-[10px] text-[#697B8C]">{summary.totalPlans}档</span>
-                  </a>
-                  <a href="/compare/" class="flex items-center justify-between rounded px-2 py-1.5 text-xs font-bold text-[#1A232D] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]">
-                    <span>1v1 同档对比</span>
-                    <span class="font-mono text-[10px] text-[#697B8C]">15组</span>
-                  </a>
-                  <a href="/methodology/" class="flex items-center justify-between rounded px-2 py-1.5 text-xs font-semibold text-[#465666] whitespace-nowrap hover:bg-[#EEF2F6] hover:text-[#1A232D]">
-                    <span>四维评分算法</span>
-                    <span class="font-mono text-[10px] text-[#697B8C]">规则</span>
-                  </a>
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#EEF2F6] pb-2.5 text-[11px]">
+                <span class="font-bold text-[#1A232D] whitespace-nowrap">按实力梯队检索全部 {summary.totalBrands} 家独立评测</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <a href="/providers/" class="rounded bg-[#E9F6F8] px-2 py-0.5 font-bold text-[#075C6B] whitespace-nowrap hover:bg-[#0B7A8C] hover:text-white">20 家总览</a>
+                  <a href="/tier-list/" class="rounded bg-[#EDF4FA] px-2 py-0.5 font-bold text-[#1B5079] whitespace-nowrap hover:bg-[#246A9E] hover:text-white">三梯队评级</a>
+                  <a href="/methodology/" class="rounded bg-[#F6F8FA] px-2 py-0.5 font-semibold text-[#465666] whitespace-nowrap hover:text-[#1A232D]">评测算法</a>
                 </div>
+              </div>
 
-                <div class="col-span-8 space-y-2">
-                  <div class="flex items-center justify-between border-b border-[#EEF2F6] pb-1.5">
-                    <span class="text-[11px] font-bold text-[#075C6B] whitespace-nowrap">
-                      全部 20 家服务商深度评测详情
-                    </span>
-                    <a href="/providers/" class="text-[11px] font-bold text-[#0B7A8C] whitespace-nowrap hover:underline">
-                      总览视图 →
+              <!-- 第一梯队独立矩阵帯 -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-[11px]">
+                  <a href="/tier-list/tier-one/" class="font-bold text-[#075C6B] whitespace-nowrap hover:underline">第一梯队 · 稳健主力（{tierOneBrands.length} 家）→</a>
+                  <span class="font-mono text-[10px] text-[#697B8C] whitespace-nowrap">#1～#8 基准席位</span>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5">
+                  {tierOneBrands.map((item) => (
+                    <a
+                      href={`/reviews/${item.provider.slug}/`}
+                      class={`flex items-center justify-between rounded border px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors ${
+                        item.effectiveRank === 1
+                          ? 'border-[#B5DFE6] bg-[#E9F6F8] text-[#075C6B] font-bold'
+                          : 'border-[#EEF2F6] bg-[#F6F8FA] text-[#1A232D] hover:border-[#0B7A8C] hover:bg-white hover:text-[#075C6B]'
+                      }`}
+                    >
+                      <span class="whitespace-nowrap">{item.provider.name}</span>
+                      <span class="font-mono text-[10px] opacity-75 whitespace-nowrap">#{item.effectiveRank}</span>
                     </a>
+                  ))}
+                </div>
+              </div>
+
+              <!-- 第二、三梯队并列流（条目顺序基于 shuffle_seed 确定性呈现） -->
+              <div class="grid grid-cols-2 gap-3 border-t border-[#EEF2F6] pt-2.5">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <a href="/tier-list/tier-two/" class="font-bold text-[#1B5079] whitespace-nowrap hover:underline">第二梯队 · 均衡场景（{tierTwoBrands.length} 家）→</a>
                   </div>
-                  <div class="grid grid-cols-4 gap-1">
-                    {evaluatedCatalog.map((item) => (
+                  <div class="grid grid-cols-2 gap-1">
+                    {tierTwoBrands.map((item) => (
                       <a
                         href={`/reviews/${item.provider.slug}/`}
-                        class={`rounded border px-2 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors ${
-                          item.effectiveRank === 1
-                            ? 'border-[#B5DFE6] bg-[#E9F6F8] text-[#075C6B] font-bold'
-                            : 'border-[#EEF2F6] bg-[#F6F8FA] text-[#465666] hover:border-[#0B7A8C] hover:bg-white hover:text-[#075C6B]'
-                        }`}
+                        class="flex items-center justify-between rounded border border-[#EEF2F6] bg-[#F8FAFC] px-2 py-1 text-[11px] font-medium text-[#465666] whitespace-nowrap hover:border-[#246A9E] hover:bg-white hover:text-[#1B5079]"
                       >
-                        #{item.effectiveRank} {item.provider.name}
+                        <span class="whitespace-nowrap">{item.provider.name}</span>
+                        <span class="font-mono text-[10px] text-[#697B8C] whitespace-nowrap">#{item.effectiveRank}</span>
                       </a>
                     ))}
                   </div>
-                  <div class="flex flex-wrap items-center gap-1.5 border-t border-[#EEF2F6] pt-2">
-                    <span class="text-[10px] font-bold text-[#697B8C] whitespace-nowrap">主力直达：</span>
-                    {featuredSix.map((item) => (
+                </div>
+
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <a href="/tier-list/tier-three/" class="font-bold text-[#465666] whitespace-nowrap hover:underline">第三梯队 · 轻量试错（{tierThreeBrands.length} 家）→</a>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1">
+                    {tierThreeBrands.map((item) => (
                       <a
                         href={`/reviews/${item.provider.slug}/`}
-                        class="rounded border border-[#DCE3EA] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#1A232D] whitespace-nowrap hover:border-[#0B7A8C] hover:text-[#0B7A8C]"
+                        class="flex items-center justify-between rounded border border-[#EEF2F6] bg-[#F8FAFC] px-2 py-1 text-[11px] font-medium text-[#465666] whitespace-nowrap hover:border-[#0B7A8C] hover:bg-white hover:text-[#075C6B]"
                       >
-                        {item.provider.name}
+                        <span class="whitespace-nowrap">{item.provider.name}</span>
+                        <span class="font-mono text-[10px] text-[#697B8C] whitespace-nowrap">#{item.effectiveRank}</span>
                       </a>
                     ))}
                   </div>
@@ -257,7 +239,7 @@ const rankingBoardsLinks = [
             </div>
           </div>
 
-          <!-- 4. 下拉菜单 2：榜单梯队（6 维排行 + 3 梯队 + 资费对比） -->
+          <!-- 4. 下拉菜单 2：维榜精选（非对称双栏：六大独立排行榜 + 三梯队与资费精算） -->
           <div class="relative" data-dd-group>
             <button
               type="button"
@@ -265,44 +247,65 @@ const rankingBoardsLinks = [
               data-dd-trigger
               aria-expanded="false"
               class={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
-                currentPath.startsWith('/tier-list') || currentPath.startsWith('/database')
+                (currentPath.startsWith('/ranking/') && currentPath !== '/ranking/') ||
+                currentPath.startsWith('/tier-list') ||
+                currentPath.startsWith('/database')
                   ? 'bg-[#E9F6F8] text-[#075C6B] font-bold'
                   : 'text-[#465666] hover:bg-[#EEF2F6] hover:text-[#1A232D]'
               }`}
             >
-              <span class="whitespace-nowrap">榜单梯队</span>
+              <span class="whitespace-nowrap">维榜精选</span>
               <span class="text-[10px] opacity-70 whitespace-nowrap" aria-hidden="true">▾</span>
             </button>
 
             <div
               data-dd-panel
-              class="hidden absolute left-0 top-full z-50 mt-2 w-[520px] max-w-[calc(100vw-2rem)] rounded-lg border border-[#DCE3EA] border-t-2 border-t-[#0B7A8C] bg-white p-4 shadow-xl shadow-[#1A232D]/10"
+              class="hidden absolute left-0 top-full z-50 mt-2 w-[600px] max-w-[calc(100vw-2rem)] rounded-lg border border-[#DCE3EA] border-t-2 border-t-[#0B7A8C] bg-white p-4 shadow-xl shadow-[#1A232D]/10"
             >
-              <div class="mb-2.5 flex items-center justify-between border-b border-[#EEF2F6] pb-2">
-                <span class="text-xs font-bold text-[#1A232D] whitespace-nowrap">
-                  六维排行榜、三梯队评级与 57 档套餐精算
-                </span>
-                <a href="/ranking/" class="text-[11px] font-bold text-[#0B7A8C] whitespace-nowrap hover:underline">
-                  完整排行 →
-                </a>
-              </div>
-              <div class="grid grid-cols-2 gap-1.5">
-                {rankingBoardsLinks.map((sub) => (
-                  <a
-                    href={sub.href}
-                    class="flex items-center justify-between gap-2 rounded border border-[#EEF2F6] bg-[#F6F8FA] px-2.5 py-1.5 text-xs font-semibold text-[#1A232D] whitespace-nowrap transition-colors hover:border-[#B5DFE6] hover:bg-[#E9F6F8] hover:text-[#075C6B]"
-                  >
-                    <span class="whitespace-nowrap">{sub.label}</span>
-                    <span class="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#0B7A8C] whitespace-nowrap">
-                      {sub.badge}
-                    </span>
-                  </a>
-                ))}
+              <div class="grid grid-cols-12 gap-4">
+                <div class="col-span-7 space-y-1.5 border-r border-[#EEF2F6] pr-3">
+                  <div class="flex items-center justify-between border-b border-[#EEF2F6] pb-1.5">
+                    <span class="text-xs font-bold text-[#1A232D] whitespace-nowrap">六大独立细分榜单专页</span>
+                    <span class="font-mono text-[10px] text-[#0B7A8C] whitespace-nowrap">#1 环球梯居首</span>
+                  </div>
+                  <div class="space-y-1">
+                    {orderedBoardLinks.map((b, bIdx) => (
+                      <a
+                        href={b.href}
+                        class={`flex items-center justify-between gap-2 rounded border px-2.5 py-1.5 text-xs whitespace-nowrap transition-colors ${
+                          bIdx === 0
+                            ? 'border-[#B5DFE6] bg-[#E9F6F8]/80 font-bold text-[#075C6B] hover:bg-[#0B7A8C] hover:text-white'
+                            : 'border-[#EEF2F6] bg-[#F6F8FA] font-semibold text-[#1A232D] hover:border-[#B5DFE6] hover:bg-[#E9F6F8] hover:text-[#075C6B]'
+                        }`}
+                      >
+                        <span class="whitespace-nowrap">{b.label}</span>
+                        <span class="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#0B7A8C] whitespace-nowrap">{b.shortLabel}</span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+
+                <div class="col-span-5 space-y-1.5">
+                  <div class="border-b border-[#EEF2F6] pb-1.5 text-xs font-bold text-[#1B5079] whitespace-nowrap">
+                    梯队分级与套餐精算
+                  </div>
+                  <div class="space-y-1">
+                    {tierUtilityLinks.map((sub) => (
+                      <a
+                        href={sub.href}
+                        class="flex items-center justify-between gap-2 rounded border border-[#EEF2F6] bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-semibold text-[#1A232D] whitespace-nowrap transition-colors hover:border-[#246A9E] hover:bg-[#EDF4FA] hover:text-[#1B5079]"
+                      >
+                        <span class="whitespace-nowrap">{sub.label}</span>
+                        <span class="font-mono text-[10px] font-bold text-[#246A9E] whitespace-nowrap">{sub.badge}</span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- 5. 下拉菜单 3：场景专题（8 大用网场景专题） -->
+          <!-- 5. 下拉菜单 3：场景专题（按用网生命周期三栏呈现 8 大场景专题） -->
           <div class="relative" data-dd-group>
             <button
               type="button"
@@ -321,31 +324,40 @@ const rankingBoardsLinks = [
 
             <div
               data-dd-panel
-              class="hidden absolute left-1/2 top-full z-50 mt-2 w-[500px] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg border border-[#DCE3EA] border-t-2 border-t-[#0B7A8C] bg-white p-4 shadow-xl shadow-[#1A232D]/10"
+              class="hidden absolute left-0 top-full z-50 mt-2 w-[640px] max-w-[calc(100vw-2rem)] rounded-lg border border-[#DCE3EA] border-t-2 border-t-[#0B7A8C] bg-white p-4 shadow-xl shadow-[#1A232D]/10 space-y-3"
             >
-              <div class="mb-2.5 flex items-center justify-between border-b border-[#EEF2F6] pb-2">
+              <div class="flex items-center justify-between border-b border-[#EEF2F6] pb-2">
                 <span class="text-xs font-bold text-[#1A232D] whitespace-nowrap">
-                  2027 八大高频用网场景专题选型
+                  2027 按用网需求分组选型专题（8 个独立专题页）
                 </span>
                 <a href="/recommend/" class="text-[11px] font-bold text-[#0B7A8C] whitespace-nowrap hover:underline">
                   专题总览 →
                 </a>
               </div>
-              <div class="grid grid-cols-2 gap-1.5">
-                {topicMenuItems.map((tp) => (
-                  <a
-                    href={tp.href}
-                    class="flex items-center justify-between gap-2 rounded border border-[#EEF2F6] bg-[#F6F8FA] px-3 py-2 text-xs transition-colors hover:border-[#B5DFE6] hover:bg-[#E9F6F8]"
-                  >
-                    <span class="font-bold text-[#1A232D] whitespace-nowrap">{tp.label}</span>
-                    <span class="font-mono text-[10px] text-[#075C6B] whitespace-nowrap">{tp.keyword}</span>
-                  </a>
+              <div class="grid grid-cols-3 gap-3">
+                {topicStreams.map((stream) => (
+                  <div class="space-y-1.5">
+                    <div class={`inline-block rounded px-2 py-0.5 text-[10px] font-bold whitespace-nowrap ${stream.badgeBg}`}>
+                      {stream.title}
+                    </div>
+                    <div class="space-y-1">
+                      {stream.items.map((tp) => (
+                        <a
+                          href={tp.href}
+                          class="block rounded border border-[#EEF2F6] bg-[#F6F8FA] px-2.5 py-1.5 transition-colors hover:border-[#B5DFE6] hover:bg-[#E9F6F8]"
+                        >
+                          <div class="text-xs font-bold text-[#1A232D] whitespace-nowrap">{tp.label}</div>
+                          <div class="font-mono text-[10px] text-[#075C6B] whitespace-nowrap">{tp.keyword}</div>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>
           </div>
 
-          <!-- 6. 下拉菜单 4：1v1 对比（15 组横向对决） -->
+          <!-- 6. 下拉菜单 4：同档对决（标杆参照组 5 组 + 交叉对照组 10 组） -->
           <div class="relative" data-dd-group>
             <button
               type="button"
@@ -358,36 +370,58 @@ const rankingBoardsLinks = [
                   : 'text-[#465666] hover:bg-[#EEF2F6] hover:text-[#1A232D]'
               }`}
             >
-              <span class="whitespace-nowrap">1v1 对比</span>
+              <span class="whitespace-nowrap">同档对决</span>
               <span class="text-[10px] opacity-70 whitespace-nowrap" aria-hidden="true">▾</span>
             </button>
 
             <div
               data-dd-panel
-              class="hidden absolute right-0 top-full z-50 mt-2 w-[560px] max-w-[calc(100vw-2rem)] rounded-lg border border-[#DCE3EA] border-t-2 border-t-[#0B7A8C] bg-white p-4 shadow-xl shadow-[#1A232D]/10"
+              class="hidden absolute right-0 top-full z-50 mt-2 w-[640px] max-w-[calc(100vw-2rem)] rounded-lg border border-[#DCE3EA] border-t-2 border-t-[#0B7A8C] bg-white p-4 shadow-xl shadow-[#1A232D]/10 space-y-3"
             >
-              <div class="mb-2.5 flex items-center justify-between border-b border-[#EEF2F6] pb-2">
+              <div class="flex items-center justify-between border-b border-[#EEF2F6] pb-2">
                 <span class="text-xs font-bold text-[#1A232D] whitespace-nowrap">
-                  主力 6 强全部 15 组 1v1 横向实测对照
+                  主力 6 强全排列 15 组 1v1 独立评测对比
                 </span>
                 <a href="/compare/" class="text-[11px] font-bold text-[#0B7A8C] whitespace-nowrap hover:underline">
-                  进入对比中心 →
+                  全部对决中心 →
                 </a>
               </div>
-              <div class="grid grid-cols-3 gap-1.5">
-                {allComparePairs.map((pair) => (
-                  <a
-                    href={`/compare/${pair.pairSlug}/`}
-                    class="rounded border border-[#EEF2F6] bg-[#F6F8FA] px-2.5 py-1.5 text-[11px] font-semibold text-[#465666] whitespace-nowrap transition-colors hover:border-[#B5DFE6] hover:bg-[#E9F6F8] hover:text-[#075C6B]"
-                  >
-                    {pair.left.provider.name} vs {pair.right.provider.name}
-                  </a>
-                ))}
+
+              <div class="space-y-1.5">
+                <div class="text-[10px] font-bold text-[#075C6B] whitespace-nowrap">
+                  #1 环球梯基准参照对决（5 组）
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  {championPairs.map((pair) => (
+                    <a
+                      href={`/compare/${pair.pairSlug}/`}
+                      class="rounded border border-[#B5DFE6] bg-[#E9F6F8]/70 px-2.5 py-1 text-[11px] font-bold text-[#075C6B] whitespace-nowrap transition-colors hover:bg-[#0B7A8C] hover:text-white"
+                    >
+                      {pair.left.provider.name} vs {pair.right.provider.name}
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              <div class="space-y-1.5 border-t border-[#EEF2F6] pt-2.5">
+                <div class="text-[10px] font-bold text-[#697B8C] whitespace-nowrap">
+                  主力交叉横向对照（10 组）
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  {crossPairs.map((pair) => (
+                    <a
+                      href={`/compare/${pair.pairSlug}/`}
+                      class="rounded border border-[#EEF2F6] bg-[#F6F8FA] px-2.5 py-1.5 text-[11px] font-semibold text-[#465666] whitespace-nowrap transition-colors hover:border-[#B5DFE6] hover:bg-white hover:text-[#075C6B]"
+                    >
+                      {pair.left.provider.name} vs {pair.right.provider.name}
+                    </a>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- 7. 下拉菜单 5：实操文档（24 篇技术文档 + 站内规范与 @swbl1100） -->
+          <!-- 7. 下拉菜单 5：技术文库（打破 12+6+6 同构三列，重组为 2×2 四维工作流 5+5+7+7 共 24 篇，零截断完整标题） -->
           <div class="relative" data-dd-group>
             <button
               type="button"
@@ -405,105 +439,66 @@ const rankingBoardsLinks = [
                   : 'text-[#465666] hover:bg-[#EEF2F6] hover:text-[#1A232D]'
               }`}
             >
-              <span class="whitespace-nowrap">实操文档</span>
+              <span class="whitespace-nowrap">技术文库</span>
               <span class="text-[10px] opacity-70 whitespace-nowrap" aria-hidden="true">▾</span>
             </button>
 
             <div
               data-dd-panel
-              class="hidden absolute right-0 top-full z-50 mt-2 w-[720px] max-w-[calc(100vw-2rem)] rounded-lg border border-[#DCE3EA] border-t-2 border-t-[#0B7A8C] bg-white p-4 shadow-xl shadow-[#1A232D]/10"
+              class="hidden absolute right-0 top-full z-50 mt-2 w-[780px] max-w-[calc(100vw-2rem)] rounded-lg border border-[#DCE3EA] border-t-2 border-t-[#0B7A8C] bg-white p-4 shadow-xl shadow-[#1A232D]/10 space-y-3"
             >
-              <div class="grid grid-cols-3 gap-4">
-                <div class="space-y-1.5">
-                  <div class="flex items-center justify-between border-b border-[#EEF2F6] pb-1.5">
-                    <a href="/guides/" class="text-xs font-bold text-[#075C6B] whitespace-nowrap hover:underline">
-                      评测与实操指南
-                    </a>
-                    <span class="font-mono text-[10px] text-[#697B8C] whitespace-nowrap">12 篇</span>
-                  </div>
-                  <div class="space-y-1">
-                    {deepGuides.map((g) => (
-                      <a
-                        href={`/guides/${g.slug}/`}
-                        class="block truncate rounded px-2 py-1 text-[11px] font-medium text-[#465666] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]"
-                        title={g.title}
-                      >
-                        {g.category} · {g.title.replace(/^2027\s*/, '').slice(0, 14)}
-                      </a>
-                    ))}
-                    {practiceTutorials.map((t) => (
-                      <a
-                        href={`/guides/${t.slug}/`}
-                        class="block truncate rounded px-2 py-1 text-[11px] font-medium text-[#697B8C] whitespace-nowrap hover:bg-[#EDF4FA] hover:text-[#1B5079]"
-                        title={t.title}
-                      >
-                        {t.category} · {t.title.replace(/^2027\s*/, '').slice(0, 14)}
-                      </a>
-                    ))}
-                  </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#EEF2F6] pb-2 text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-[#1A232D] whitespace-nowrap">24 篇纯干货工作流导览（零截断完整直达）</span>
+                  <a href="/guides/" class="rounded bg-[#E9F6F8] px-2 py-0.5 text-[11px] font-bold text-[#075C6B] whitespace-nowrap hover:bg-[#0B7A8C] hover:text-white">指南目录</a>
+                  <a href="/clients/" class="rounded bg-[#EDF4FA] px-2 py-0.5 text-[11px] font-bold text-[#1B5079] whitespace-nowrap hover:bg-[#246A9E] hover:text-white">客户端目录</a>
+                  <a href="/issues/" class="rounded bg-[#F1F5F8] px-2 py-0.5 text-[11px] font-bold text-[#1A232D] whitespace-nowrap hover:bg-[#1A232D] hover:text-white">排障目录</a>
                 </div>
+                <a
+                  href={siteConfig.telegram.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-mono text-[11px] font-bold text-[#0B7A8C] whitespace-nowrap hover:underline"
+                >
+                  Telegram {siteConfig.telegram.handle} →
+                </a>
+              </div>
 
-                <div class="space-y-1.5">
-                  <div class="flex items-center justify-between border-b border-[#EEF2F6] pb-1.5">
-                    <a href="/clients/" class="text-xs font-bold text-[#1B5079] whitespace-nowrap hover:underline">
-                      客户端调优文档
-                    </a>
-                    <span class="font-mono text-[10px] text-[#697B8C] whitespace-nowrap">6 篇</span>
-                  </div>
-                  <div class="space-y-1">
-                    {clientManuals.map((c) => (
-                      <a
-                        href={`/clients/${c.slug}/`}
-                        class="block truncate rounded px-2 py-1 text-[11px] font-medium text-[#465666] whitespace-nowrap hover:bg-[#EDF4FA] hover:text-[#1B5079]"
-                        title={c.title}
-                      >
-                        {c.category} · {c.title.replace(/^2027\s*/, '').slice(0, 14)}
-                      </a>
-                    ))}
-                  </div>
-
-                  <div class="mt-3 border-t border-[#EEF2F6] pt-2.5 space-y-1">
-                    <div class="px-1 text-[10px] font-bold text-[#697B8C] whitespace-nowrap">站务与勘误说明</div>
-                    <div class="grid grid-cols-2 gap-1">
-                      <a href="/about/" class="rounded bg-[#F6F8FA] px-2 py-1 text-center text-[11px] font-semibold text-[#1A232D] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]">关于本站</a>
-                      <a href="/changelog/" class="rounded bg-[#F6F8FA] px-2 py-1 text-center text-[11px] font-semibold text-[#1A232D] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]">更新日志</a>
-                      <a href="/disclaimer/" class="rounded bg-[#F6F8FA] px-2 py-1 text-center text-[11px] font-semibold text-[#1A232D] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]">合规声明</a>
-                      <a href="/search/" class="rounded bg-[#1A232D] px-2 py-1 text-center text-[11px] font-bold text-white whitespace-nowrap hover:bg-[#0B7A8C]">站内检索</a>
+              <div class="grid grid-cols-2 gap-3">
+                {docWorkflowModules.map((mod) => (
+                  <div
+                    data-nav-doc-group={mod.code}
+                    class={`rounded-md border border-[#EEF2F6] border-t-2 ${mod.accent} bg-[#F8FAFC] p-2.5 space-y-1.5`}
+                  >
+                    <div class="flex items-center justify-between gap-2 pb-1">
+                      <span class="text-[11px] font-extrabold text-[#1A232D] whitespace-nowrap">{mod.title}</span>
+                      <span class={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold whitespace-nowrap ${mod.badgeClass}`}>{mod.code}</span>
+                    </div>
+                    <div class="space-y-1">
+                      {mod.items.map((art) => (
+                        <a
+                          href={art.href}
+                          title={art.fullTitle}
+                          class="flex items-center justify-between gap-2 rounded bg-white px-2 py-1 text-[11px] text-[#465666] transition-colors hover:bg-[#E9F6F8] hover:text-[#075C6B]"
+                        >
+                          <span class="font-medium whitespace-nowrap">{art.label}</span>
+                          <span class="shrink-0 font-mono text-[10px] text-[#697B8C] whitespace-nowrap">{art.category}</span>
+                        </a>
+                      ))}
                     </div>
                   </div>
-                </div>
+                ))}
+              </div>
 
-                <div class="space-y-1.5">
-                  <div class="flex items-center justify-between border-b border-[#EEF2F6] pb-1.5">
-                    <a href="/issues/" class="text-xs font-bold text-[#1A232D] whitespace-nowrap hover:underline">
-                      故障排查手册
-                    </a>
-                    <span class="font-mono text-[10px] text-[#697B8C] whitespace-nowrap">6 篇</span>
-                  </div>
-                  <div class="space-y-1">
-                    {issueManuals.map((iss) => (
-                      <a
-                        href={`/issues/${iss.slug}/`}
-                        class="block truncate rounded px-2 py-1 text-[11px] font-medium text-[#465666] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]"
-                        title={iss.title}
-                      >
-                        {iss.category} · {iss.title.replace(/^2027\s*/, '').slice(0, 14)}
-                      </a>
-                    ))}
-                  </div>
-
-                  <div class="mt-3 rounded border border-[#B5DFE6] bg-[#E9F6F8]/70 p-2.5 space-y-1">
-                    <div class="text-[10px] font-bold text-[#075C6B] whitespace-nowrap">技术反馈与勘误渠道</div>
-                    <a
-                      href={siteConfig.telegram.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="inline-flex items-center font-mono text-xs font-bold text-[#0B7A8C] whitespace-nowrap hover:underline"
-                    >
-                      Telegram {siteConfig.telegram.handle} →
-                    </a>
-                  </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF2F6] pt-2 text-[11px]">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-bold text-[#697B8C] whitespace-nowrap">站务规范：</span>
+                  <a href="/about/" class="rounded bg-[#F6F8FA] px-2 py-0.5 font-semibold text-[#1A232D] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]">关于本站</a>
+                  <a href="/changelog/" class="rounded bg-[#F6F8FA] px-2 py-0.5 font-semibold text-[#1A232D] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]">更新日志</a>
+                  <a href="/disclaimer/" class="rounded bg-[#F6F8FA] px-2 py-0.5 font-semibold text-[#1A232D] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]">合规声明</a>
+                  <a href="/methodology/" class="rounded bg-[#F6F8FA] px-2 py-0.5 font-semibold text-[#1A232D] whitespace-nowrap hover:bg-[#E9F6F8] hover:text-[#075C6B]">评测口径</a>
                 </div>
+                <a href="/search/" class="rounded bg-[#1A232D] px-3 py-1 font-bold text-white whitespace-nowrap hover:bg-[#0B7A8C]">站内全文检索 →</a>
               </div>
             </div>
           </div>
@@ -714,13 +709,17 @@ const rankingBoardsLinks = [
       let closeTimer = 0;
 
       function clampPanelToViewport(panel) {
-        panel.style.marginLeft = '';
+        panel.style.transform = '';
         const rect = panel.getBoundingClientRect();
         const pad = 16;
+        let dx = 0;
         if (rect.left < pad) {
-          panel.style.marginLeft = `${pad - rect.left}px`;
+          dx = pad - rect.left;
         } else if (rect.right > window.innerWidth - pad) {
-          panel.style.marginLeft = `${window.innerWidth - pad - rect.right}px`;
+          dx = window.innerWidth - pad - rect.right;
+        }
+        if (dx !== 0) {
+          panel.style.transform = `translateX(${dx}px)`;
         }
       }
 

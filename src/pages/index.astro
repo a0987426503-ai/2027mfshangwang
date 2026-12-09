@@ -27,7 +27,7 @@ import {
   getSixBoards,
 } from '../lib/evaluation-engine.ts';
 import { getSiteOrigin } from '../lib/site-origin.ts';
-import type { SectionAnchor, TierCode } from '../types/docs.ts';
+import type { TierCode } from '../types/docs.ts';
 
 const origin = getSiteOrigin().replace(/\/$/, '');
 const summary = getPortalSummary();
@@ -40,16 +40,6 @@ const tierThree = evaluatedCatalog.filter((e) => e.tierCode === 'tier_three');
 
 const pageTitle = `2027 机场推荐与魔法上网技术文档：稳定高速专线评测与三梯队选型指南 · ${siteConfig.site_name}`;
 const pageDescription = `${siteConfig.default_year} 机场推荐、稳定机场推荐、高速机场推荐与专线机场推荐实测文档中心：客观梳理 ${summary.totalBrands} 家服务商、${summary.totalPlans} 档周期套餐的月付门槛、年付折合月均、单 GB 成本与三梯队稳健评级，汇集靠谱老牌机场对比与 24 篇技术攻略。`;
-
-const anchorLinks: SectionAnchor[] = [
-  { id: 'doc-hero', label: '§ 01 选型框架' },
-  { id: 'doc-tiers', label: '§ 02 三梯队矩阵' },
-  { id: 'doc-featured', label: '§ 03 主推 6 强' },
-  { id: 'doc-matrix', label: '§ 04 20 家对比表' },
-  { id: 'doc-boards', label: '§ 05 六维排行' },
-  { id: 'doc-ecosystem', label: '§ 06 专题与 24 文档' },
-  { id: 'doc-method-faq', label: '§ 07 算法与问答' },
-];
 
 const tierBlocks: Array<{
   code: TierCode;
@@ -212,7 +202,6 @@ const homeSchemas = [
   title={pageTitle}
   description={pageDescription}
   canonicalPath="/"
-  anchorLinks={anchorLinks}
   schemas={homeSchemas}
 >
   <!-- § 01：清冽极简科技文档首屏（8:4 非对称规范头 + 4格舒展参数条 + #1 环球梯技术规格参考卡） -->
@@ -248,13 +237,13 @@ const homeSchemas = [
             查看 2027 排行 →
           </a>
           <a
-            href="#doc-tiers"
+            href="/tier-list/"
             class="inline-flex items-center rounded-md border border-[#B5DFE6] bg-[#E9F6F8] px-4 py-2 font-bold text-[#075C6B] whitespace-nowrap transition-colors hover:bg-[#0B7A8C] hover:text-white"
           >
             浏览三梯队矩阵
           </a>
           <a
-            href="#doc-matrix"
+            href="/providers/"
             class="inline-flex items-center rounded-md border border-[#DCE3EA] bg-[#F6F8FA] px-4 py-2 font-semibold text-[#1A232D] whitespace-nowrap transition-colors hover:border-[#0B7A8C] hover:text-[#0B7A8C]"
           >
             对比 {summary.totalBrands} 家服务商
@@ -1027,7 +1016,7 @@ const homeSchemas = [
                     title={doc.title}
                   >
                     <span class="font-mono text-[10px] text-[#697B8C] pt-0.5 whitespace-nowrap">0{idx + 1}</span>
-                    <span class="line-clamp-2 leading-snug font-medium">{doc.title.replace(/^2027\s*/, '')}</span>
+                    <span class="leading-snug font-medium">{doc.title.replace(/^2027\s*/, '')}</span>
                   </a>
                 </li>
               ))}

@@ -26,6 +26,7 @@ import {
   rawTopics,
   siteConfig,
 } from '../src/lib/docs-store.ts';
+import { getSeededNavigationData } from '../src/lib/docs-nav.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -307,6 +308,44 @@ let verifiedDropdownLinkCount = 0;
 let verifiedNavRoutes = new Set();
 let duplicateTableHeaderCount = 0;
 
+const seededNav = getSeededNavigationData();
+if (seededNav.docWorkflowModules.length !== 4) {
+  fail(`导航第5组结构非 4 模块工作流 (实际 ${seededNav.docWorkflowModules.length})`);
+}
+const wfCounts = seededNav.docWorkflowModules.map((m) => m.items.length);
+if (wfCounts.join('+') !== '5+5+7+7') {
+  fail(`导航第5组分布非 5+5+7+7 非同构网格 (实际 ${wfCounts.join('+')})`);
+}
+const wfUniqueSlugs = new Set(seededNav.docWorkflowModules.flatMap((m) => m.items.map((i) => i.slug)));
+if (wfUniqueSlugs.size !== 24) {
+  fail(`导航第5组未覆盖 24 篇独立文章 (实际 ${wfUniqueSlugs.size})`);
+}
+if (
+  seededNav.tierOneBrands.length + seededNav.tierTwoBrands.length + seededNav.tierThreeBrands.length !==
+  rawProviders.length
+) {
+  fail('导航第1组梯队品牌覆盖数量与评测库不一致');
+}
+if (new Set(seededNav.orderedBoardLinks.map((b) => b.href)).size !== 6) {
+  fail('导航第2组 6 大榜单独立路由数异常');
+}
+if (seededNav.topicStreams.length !== 3 || seededNav.topicStreams.flatMap((s) => s.items).length !== 8) {
+  fail('导航第3组 3 分流专题总数应为 8 项');
+}
+if (seededNav.championPairs.length !== 5 || seededNav.crossPairs.length !== 10) {
+  fail('导航第4组对比对决数量异常');
+}
+
+const docShellPath = path.join(SRC_DIR, 'layouts/DocShell.astro');
+const docShellCode = fs.readFileSync(docShellPath, 'utf8');
+if (/\.slice\(0,/.test(docShellCode)) {
+  fail('DocShell.astro 仍存在硬截断 .slice(0,');
+}
+
+let navTruncationHits = 0;
+let headerHashLinkHits = 0;
+let verifiedWorkflowBlocks = 0;
+
 for (const hf of htmlFiles) {
   const rel = path.relative(DIST_DIR, hf).replace(/\\/g, '/');
   const html = fs.readFileSync(hf, 'utf8');
@@ -373,6 +412,11 @@ for (const hf of htmlFiles) {
     }
     for (const navAnchor of navXml.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi)) {
       const nHref = navAnchor[1].trim();
+      const nText = clean(navAnchor[2]);
+      if (/\.\.\.|…/.test(nText)) {
+        navTruncationHits += 1;
+        fail(`主导航/下拉菜单存在截断省略号 (${nText}): ${rel}`);
+      }
       if (!nHref || nHref.includes('#')) {
         fail(`主导航或下拉菜单存在同页 #锚点或空链接 (${nHref || 'empty'}): ${rel}`);
         continue;
@@ -383,6 +427,19 @@ for (const hf of htmlFiles) {
           fail(`导航菜单指向缺失页面 ${nHref}: ${rel}`);
         } else if (route === '/') {
           verifiedNavRoutes.add(nHref);
+        }
+      }
+    }
+    const headerMatch = /<header\b[^>]*>([\s\S]*?)<\/header>/i.exec(html);
+    if (headerMatch) {
+      for (const ha of headerMatch[1].matchAll(/<a\b[^>]*href="([^"]*)"/gi)) {
+        const hHref = ha[1].trim();
+        if (hHref === allowedTelegramUrl || hHref.startsWith('/search/?q=')) continue;
+        if (!hHref || hHref.includes('#')) {
+          headerHashLinkHits += 1;
+          fail(`页眉 <header> 存在同页 #锚点或空链接 (${hHref}): ${rel}`);
+        } else if (hHref.startsWith('/') && !fs.existsSync(resolveDistTarget(hHref))) {
+          fail(`页眉 <header> 指向缺失页面 ${hHref}: ${rel}`);
         }
       }
     }
@@ -399,9 +456,13 @@ for (const hf of htmlFiles) {
     }
     if (route === '/') {
       verifiedTopEntries = topEntries;
-      verifiedDropdownLinkCount = (navXml.match(/data-dd-panel[\s\S]*?(?=<div class="relative|$)/g) || [])
-        .join('')
-        .match(/<a\b[^>]*href="/gi)?.length ?? 0;
+      const totalNavAnchors = [...navXml.matchAll(/<a\b[^>]*href="/gi)].length;
+      const topAnchorCount = topEntries.filter((x) => x.tag === 'a').length;
+      verifiedDropdownLinkCount = Math.max(0, totalNavAnchors - topAnchorCount);
+      verifiedWorkflowBlocks = [...navXml.matchAll(/data-nav-doc-group="/gi)].length;
+      if (verifiedWorkflowBlocks !== 4) {
+        fail(`技术文库下拉未渲染 4 组工作流区块 (实际 ${verifiedWorkflowBlocks}): ${rel}`);
+      }
     }
   }
 
@@ -862,7 +923,12 @@ console.log(
 );
 
 const navRoutesArr = [...verifiedNavRoutes].sort();
-console.log(`\n[7. 顶栏核心入口及下拉菜单独立路由核验 (共 ${navRoutesArr.length} 条去重真实路由, 零 #锚点)]`);
+console.log(`\n[7. 顶栏及 5 组非同构下拉菜单独立路由与防截断核验 (共 ${navRoutesArr.length} 条去重真实路由, 零 #锚点=${headerHashLinkHits}, 零截断=${navTruncationHits})]`);
+console.log(`  - 下拉1 [梯队品牌]: 顶栏3快捷入口 + 第一梯队8家 (#1 环球梯置顶) + 第二/三梯队双卡片 (${seededNav.tierTwoBrands.length}+${seededNav.tierThreeBrands.length}家, 基于 seed+${101}/${102} 重排)`);
+console.log(`  - 下拉2 [维榜精选]: 非对称 7+5 分栏 | 综合总榜置顶 + 5 专项分榜 (${seededNav.orderedBoardLinks.slice(1).map((b) => b.shortLabel).join(' > ')}) + 3 个独立梯队页`);
+console.log(`  - 下拉3 [场景专题]: 3 组场景分流 (${seededNav.topicStreams.map((s) => `${s.title}[${s.items.length}]`).join(' | ')})`);
+console.log(`  - 下拉4 [同档对决]: 上层 #1 环球梯基准 (${seededNav.championPairs.length}组) + 下层主力交叉对照 (${seededNav.crossPairs.length}组, seed+401 重排)`);
+console.log(`  - 下拉5 [技术文库]: 2x2 独立工作流卡片 (${wfCounts.join('+')} = 24篇, 破除 12+6+6 同构, 渲染区块=${verifiedWorkflowBlocks})`);
 for (const sampleRoute of [
   '/',
   '/ranking/',
