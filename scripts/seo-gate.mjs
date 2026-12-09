@@ -304,6 +304,7 @@ const pageHeadings = [];
 const sampledAffiliateAnchors = new Map();
 let verifiedTopEntries = [];
 let verifiedDropdownLinkCount = 0;
+let verifiedNavRoutes = new Set();
 let duplicateTableHeaderCount = 0;
 
 for (const hf of htmlFiles) {
@@ -360,9 +361,41 @@ for (const hf of htmlFiles) {
     if (!navMatch[0].includes('justify-center') || !navMatch[0].includes('mx-auto')) {
       fail(`主导航未居中对齐: ${rel}`);
     }
-    const ddPanelCount = (navXml.match(/data-dd-panel/g) || []).length;
+    const ddPanelMatches = [...navXml.matchAll(/<div\b[^>]*data-dd-panel[^>]*>/gi)];
+    const ddPanelCount = ddPanelMatches.length;
     if (ddPanelCount < 5) {
       fail(`主导航下拉面板数量不足（当前 ${ddPanelCount} 组）: ${rel}`);
+    }
+    for (const dp of ddPanelMatches) {
+      if (!/\bhidden\b/.test(dp[0])) {
+        fail(`下拉面板默认未隐藏（应悬停/点击按需展开）: ${rel}`);
+      }
+    }
+    for (const navAnchor of navXml.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi)) {
+      const nHref = navAnchor[1].trim();
+      if (!nHref || nHref.includes('#')) {
+        fail(`主导航或下拉菜单存在同页 #锚点或空链接 (${nHref || 'empty'}): ${rel}`);
+        continue;
+      }
+      if (nHref.startsWith('/')) {
+        const resolvedNav = resolveDistTarget(nHref);
+        if (!fs.existsSync(resolvedNav)) {
+          fail(`导航菜单指向缺失页面 ${nHref}: ${rel}`);
+        } else if (route === '/') {
+          verifiedNavRoutes.add(nHref);
+        }
+      }
+    }
+    const drawerMatch = /<div\b[^>]*id="td-mobile-drawer"[^>]*>([\s\S]*?)<\/div>\s*<\/header>/i.exec(html);
+    if (drawerMatch) {
+      for (const da of drawerMatch[1].matchAll(/<a\b[^>]*href="([^"]*)"/gi)) {
+        const dHref = da[1].trim();
+        if (!dHref || dHref.includes('#')) {
+          fail(`移动端抽屉导航存在空链接或同页 #锚点 (${dHref}): ${rel}`);
+        } else if (dHref.startsWith('/') && !fs.existsSync(resolveDistTarget(dHref))) {
+          fail(`移动端抽屉导航指向缺失页面 ${dHref}: ${rel}`);
+        }
+      }
     }
     if (route === '/') {
       verifiedTopEntries = topEntries;
@@ -827,3 +860,39 @@ console.log('\n[全站 24 篇纯干货汇总确认]');
 console.log(
   `  - 篇数汇总: ${articleAuditRows.length} 篇 (${deepGuides.length}+${practiceTutorials.length}+${clientManuals.length}+${issueManuals.length}) | 唯一 slug=${new Set(articleAuditRows.map((x) => x.slug)).size} | 全员日期=2027-01-01 (${articleAuditRows.every((x) => x.updatedAt === '2027-01-01') ? '是' : '否'}) | 唯一 /sitemap.xml 收录=${sitemapArticleHits}/24 (sitemap文件数=${sitemapXmlFiles.length}) | 正文纯汉字=${totalBodyHanzi} | 全篇违规泄露=${artLeaks} | 全站 ${FORBIDDEN_YEAR}=${legacyYearHits}`,
 );
+
+const navRoutesArr = [...verifiedNavRoutes].sort();
+console.log(`\n[7. 顶栏核心入口及下拉菜单独立路由核验 (共 ${navRoutesArr.length} 条去重真实路由, 零 #锚点)]`);
+for (const sampleRoute of [
+  '/',
+  '/ranking/',
+  '/ranking/overall/',
+  '/ranking/dedicated/',
+  '/ranking/budget/',
+  '/ranking/annual/',
+  '/ranking/high-traffic/',
+  '/ranking/backup-once/',
+  '/tier-list/',
+  '/tier-list/tier-one/',
+  '/tier-list/tier-two/',
+  '/tier-list/tier-three/',
+  '/providers/',
+  '/database/',
+  '/compare/',
+  '/compare/huanqiuti-vs-dalaoyun/',
+  '/recommend/',
+  '/recommend/iepl/',
+  '/reviews/huanqiuti/',
+  '/guides/',
+  '/guides/mofa-latency-stability-2027/',
+  '/clients/',
+  '/clients/clash-verge-rule-routing-2027/',
+  '/issues/',
+  '/issues/pitfall-avoidance-methodology-2027/',
+  '/about/',
+  '/methodology/',
+  '/search/',
+]) {
+  const relHtml = path.relative(ROOT_DIR, resolveDistTarget(sampleRoute)).replace(/\\/g, '/');
+  console.log(`  - ${sampleRoute.padEnd(42)} -> ${relHtml} (存在=${fs.existsSync(resolveDistTarget(sampleRoute))})`);
+}

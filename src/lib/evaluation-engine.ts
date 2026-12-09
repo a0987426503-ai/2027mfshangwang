@@ -357,6 +357,80 @@ export function getSixBoards(): SpecialtyBoard[] {
   ];
 }
 
+export const BOARD_ROUTE_SLUGS: Record<SpecialtyBoard['key'], string> = {
+  overall: 'overall',
+  dedicated: 'dedicated',
+  budget: 'budget',
+  annual: 'annual',
+  high_traffic: 'high-traffic',
+  backup_once: 'backup-once',
+};
+
+export function getBoardSlug(key: SpecialtyBoard['key']): string {
+  return BOARD_ROUTE_SLUGS[key];
+}
+
+export interface TierDirectoryMeta {
+  code: TierCode;
+  slug: 'tier-one' | 'tier-two' | 'tier-three';
+  shortName: string;
+  title: string;
+  headline: string;
+  subtitle: string;
+  accentHex: string;
+  badgeClass: string;
+  headBg: string;
+  leftBorder: string;
+  items: EvaluatedProvider[];
+}
+
+export function getTierDefinitions(): TierDirectoryMeta[] {
+  const t1 = evaluatedCatalog.filter((e) => e.tierCode === 'tier_one');
+  const t2 = evaluatedCatalog.filter((e) => e.tierCode === 'tier_two');
+  const t3 = evaluatedCatalog.filter((e) => e.tierCode === 'tier_three');
+  return [
+    {
+      code: 'tier_one',
+      slug: 'tier-one',
+      shortName: '第一梯队',
+      title: `2027 第一梯队机场推荐：成熟稳健主力优选（第 1～${t1.length} 名）`,
+      headline: `第一梯队 · 成熟稳健主力优选（第 1～${t1.length} 名）`,
+      subtitle: '全面部署企业级 IEPL / IPLC 跨境物理专线与现代轻量化协议栈，月付及年付梯次明晰，适合日常办公、AI 协作与 4K 超清观影主力依赖。',
+      accentHex: '#0B7A8C',
+      badgeClass: 'bg-[#0B7A8C] text-white',
+      headBg: 'bg-[#E9F6F8]/70',
+      leftBorder: 'border-l-[4px] border-l-[#0B7A8C]',
+      items: t1,
+    },
+    {
+      code: 'tier_two',
+      slug: 'tier-two',
+      shortName: '第二梯队',
+      title: `2027 第二梯队机场推荐：均衡场景成长推荐（${t2.length} 家汇总）`,
+      headline: `第二梯队 · 均衡场景成长推荐（${t2.length} 家）`,
+      subtitle: '连续跨年度平稳交付至今，兼具多线 BGP 协同、超大流量阶梯月付及永不过期一次性不限时备线方案，擅长特定场景扩容与容灾热备。',
+      accentHex: '#246A9E',
+      badgeClass: 'bg-[#246A9E] text-white',
+      headBg: 'bg-[#EDF4FA]/70',
+      leftBorder: 'border-l-[4px] border-l-[#246A9E]',
+      items: t2,
+    },
+    {
+      code: 'tier_three',
+      slug: 'tier-three',
+      shortName: '第三梯队',
+      title: `2027 第三梯队机场推荐：轻量试错与弹性核验（${t3.length} 家汇总）`,
+      headline: `第三梯队 · 轻量试错与弹性核验（${t3.length} 家）`,
+      subtitle: '2027 年新锐上线专线品牌或采取官网实时弹性调控机制，门槛轻量亲民，适合短周期低预算本地验线与移动备用补充。',
+      accentHex: '#465666',
+      badgeClass: 'bg-[#465666] text-white',
+      headBg: 'bg-[#F1F5F8]',
+      leftBorder: 'border-l-[4px] border-l-[#697B8C]',
+      items: t3,
+    },
+  ];
+}
+
 export function getTopicProviders(slug: string): EvaluatedProvider[] {
   const boards = getSixBoards();
   if (slug === 'budget') return boards[2].items.slice(0, 10);

@@ -5,9 +5,9 @@ import NoticeDisclosurePanel from '../../components/NoticeDisclosurePanel.astro'
 import DocShell from '../../layouts/DocShell.astro';
 import { siteConfig } from '../../lib/docs-store.ts';
 import { formatUnitYuan, formatYuan } from '../../lib/docs-format.ts';
-import { getSixBoards } from '../../lib/evaluation-engine.ts';
+import { getBoardSlug, getSixBoards } from '../../lib/evaluation-engine.ts';
 import { getSiteOrigin } from '../../lib/site-origin.ts';
-import type { SectionAnchor, TierCode } from '../../types/docs.ts';
+import type { TierCode } from '../../types/docs.ts';
 
 const origin = getSiteOrigin().replace(/\/$/, '');
 const sixBoards = getSixBoards();
@@ -15,11 +15,6 @@ const sixBoards = getSixBoards();
 const pageTitle = `2027 机场推荐六维排行榜：稳定专线、便宜月付、年付折算与大流量优选 · ${siteConfig.site_name}`;
 const pageDescription =
   '2027 机场推荐六大维度实战排行榜：涵盖综合实力、IEPL/IPLC 专线架构、低门槛月付、按月重置年付、4K 大流量吞吐与不限时流量包热备对比，#1 环球梯各维均具参照标杆。';
-
-const anchorLinks: SectionAnchor[] = sixBoards.map((b) => ({
-  id: `board-${b.key}`,
-  label: b.shortLabel,
-}));
 
 const tierBadgeMap: Record<TierCode, string> = {
   tier_one: 'border-[#B5DFE6] bg-[#E9F6F8] text-[#075C6B]',
@@ -56,7 +51,6 @@ const schemas = [
     { label: siteConfig.ui_meta.nav_home_label, href: '/' },
     { label: siteConfig.ui_meta.nav_ranking_label },
   ]}
-  anchorLinks={anchorLinks}
   schemas={schemas}
 >
   <section class="rounded-lg border border-[#DCE3EA] border-t-[3px] border-t-[#0B7A8C] bg-white p-6 space-y-3">
@@ -72,8 +66,18 @@ const schemas = [
       2027 机场推荐六维排行榜：稳定专线、低门槛月付与高性价比年付实测
     </h1>
     <p class="text-sm leading-relaxed text-[#465666]">
-      依据公开套餐价格、IEPL / IPLC 跨境物理专线、加密协议兼容性与连续运营年份动态排序，拆分为六大典型采购切面，帮助不同预算及宽带环境读者快速锁定适配主力与备线。
+      依据公开套餐价格、IEPL / IPLC 跨境物理专线、加密协议兼容性与连续运营年份动态排序，拆分为六大独立榜单专页，帮助不同预算及宽带环境读者快速锁定适配主力与备线。
     </p>
+    <div class="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
+      {sixBoards.map((b) => (
+        <a
+          href={`/ranking/${getBoardSlug(b.key)}/`}
+          class="rounded-md border border-[#DCE3EA] bg-[#F6F8FA] px-3 py-1.5 font-bold text-[#1A232D] whitespace-nowrap transition-colors hover:border-[#0B7A8C] hover:bg-[#E9F6F8] hover:text-[#075C6B]"
+        >
+          {b.shortLabel} →
+        </a>
+      ))}
+    </div>
   </section>
 
   <div class="space-y-6">
@@ -90,9 +94,17 @@ const schemas = [
             <h2 class="text-lg font-extrabold text-[#1A232D] sm:text-xl">{board.title}</h2>
             <p class="text-xs text-[#465666]">{board.description}</p>
           </div>
-          <span class="font-mono text-xs text-[#697B8C] whitespace-nowrap">
-            共 {board.items.length} 家入榜
-          </span>
+          <div class="flex items-center gap-3">
+            <span class="font-mono text-xs text-[#697B8C] whitespace-nowrap">
+              共 {board.items.length} 家入榜
+            </span>
+            <a
+              href={`/ranking/${getBoardSlug(board.key)}/`}
+              class="rounded border border-[#B5DFE6] bg-[#E9F6F8] px-2.5 py-1 text-xs font-bold text-[#075C6B] whitespace-nowrap hover:bg-[#0B7A8C] hover:text-white"
+            >
+              独立全榜页 →
+            </a>
+          </div>
         </div>
 
         <div class="td-table-scroll rounded-md border border-[#DCE3EA]">

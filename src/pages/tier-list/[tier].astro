@@ -1,0 +1,157 @@
+---
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import NextActionBox from '../../components/NextActionBox.astro';
+import NoticeDisclosurePanel from '../../components/NoticeDisclosurePanel.astro';
+import DocShell from '../../layouts/DocShell.astro';
+import { siteConfig } from '../../lib/docs-store.ts';
+import { formatUnitYuan, formatYuan } from '../../lib/docs-format.ts';
+import { getTierDefinitions, type TierDirectoryMeta } from '../../lib/evaluation-engine.ts';
+import { getSiteOrigin } from '../../lib/site-origin.ts';
+
+export function getStaticPaths() {
+  const tiers = getTierDefinitions();
+  return tiers.map((tierMeta) => ({
+    params: { tier: tierMeta.slug },
+    props: { tierMeta, allTiers: tiers },
+  }));
+}
+
+interface Props {
+  tierMeta: TierDirectoryMeta;
+  allTiers: TierDirectoryMeta[];
+}
+
+const { tierMeta, allTiers } = Astro.props;
+const origin = getSiteOrigin().replace(/\/$/, '');
+
+const pageTitle = `${tierMeta.title} · ${siteConfig.site_name}`;
+const pageDescription = `${tierMeta.subtitle} 收录本梯队全部 ${tierMeta.items.length} 家实测服务商，核对 IEPL/IPLC 专线架构、入门月付、单 GB 折算成本与官方直达入口。`;
+
+const schemas = [
+  {
+    '@type': 'ItemList',
+    name: tierMeta.title,
+    numberOfItems: tierMeta.items.length,
+    itemListElement: tierMeta.items.map((item) => ({
+      '@type': 'ListItem',
+      position: item.effectiveRank,
+      name: item.provider.name,
+      url: `${origin}/reviews/${item.provider.slug}/`,
+    })),
+  },
+];
+---
+
+<DocShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath={`/tier-list/${tierMeta.slug}/`}
+  breadcrumbs={[
+    { label: siteConfig.ui_meta.nav_home_label, href: '/' },
+    { label: '三梯队评级', href: '/tier-list/' },
+    { label: tierMeta.shortName },
+  ]}
+  schemas={schemas}
+>
+  <section class={`rounded-lg border border-[#DCE3EA] ${tierMeta.leftBorder} bg-white p-6 space-y-4`}>
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class={`rounded px-2.5 py-0.5 font-mono font-bold whitespace-nowrap ${tierMeta.badgeClass}`}>
+          {tierMeta.shortName} · 共 {tierMeta.items.length} 家
+        </span>
+        <span class="font-mono text-[#697B8C] whitespace-nowrap">
+          数据校验 {siteConfig.data_updated_at}
+        </span>
+      </div>
+      <a href="/tier-list/" class="font-semibold text-[#0B7A8C] whitespace-nowrap hover:underline">
+        ← 返回三梯队总览
+      </a>
+    </div>
+
+    <h1 class="text-2xl font-extrabold text-[#1A232D] sm:text-3xl">
+      {tierMeta.title}
+    </h1>
+    <p class="text-sm leading-relaxed text-[#465666]">
+      {tierMeta.subtitle}
+    </p>
+
+    <!-- 三梯队独立专页直达切换 -->
+    <div class="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
+      {allTiers.map((t) => (
+        <a
+          href={`/tier-list/${t.slug}/`}
+          class={`rounded-md px-3 py-1.5 font-bold whitespace-nowrap transition-colors ${
+            t.slug === tierMeta.slug
+              ? 'bg-[#0B7A8C] text-white'
+              : 'border border-[#DCE3EA] bg-[#F6F8FA] text-[#465666] hover:border-[#0B7A8C] hover:text-[#075C6B]'
+          }`}
+        >
+          {t.shortName} ({t.items.length}家)
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="rounded-lg border border-[#DCE3EA] bg-white p-5 sm:p-6">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {tierMeta.items.map((item) => (
+        <div class="flex flex-col justify-between gap-3 rounded-md border border-[#DCE3EA] bg-[#F6F8FA] p-4 text-xs">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <a
+                href={`/reviews/${item.provider.slug}/`}
+                class="text-sm font-extrabold text-[#1A232D] whitespace-nowrap hover:text-[#0B7A8C]"
+              >
+                #{item.effectiveRank} {item.provider.name}
+              </a>
+              <span class="font-mono font-bold text-[#0B7A8C] whitespace-nowrap">
+                {item.scoreTotal} 分
+              </span>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 text-[11px] text-[#465666]">
+              <span class="rounded border border-[#DCE3EA] bg-white px-2 py-0.5 whitespace-nowrap">
+                {item.lineLabel}
+              </span>
+              <span class="rounded border border-[#DCE3EA] bg-white px-2 py-0.5 font-mono whitespace-nowrap">
+                {item.provider.protocols.join('/')}
+              </span>
+              <span class="rounded border border-[#DCE3EA] bg-white px-2 py-0.5 font-mono whitespace-nowrap">
+                {item.provider.launched_year} 年上线
+              </span>
+            </div>
+
+            <p class="leading-relaxed text-[#465666]">
+              {item.provider.highlight_summary}
+            </p>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 border-t border-[#DCE3EA] pt-2.5">
+            <span class="font-mono font-bold text-[#1A232D] whitespace-nowrap">
+              {item.entryMonthlyPrice
+                ? `${formatYuan(item.entryMonthlyPrice)}/月 (${formatUnitYuan(item.bestMonthlyUnitCost)})`
+                : '以官网实时为准'}
+            </span>
+            <div class="flex items-center gap-1.5">
+              <a
+                href={`/reviews/${item.provider.slug}/`}
+                class="rounded border border-[#DCE3EA] bg-white px-2.5 py-1 font-semibold text-[#1A232D] whitespace-nowrap hover:border-[#0B7A8C]"
+              >
+                详评
+              </a>
+              <AffiliateLink
+                href={item.provider.affiliate_url}
+                class="rounded bg-[#0B7A8C] px-2.5 py-1 font-bold text-white hover:bg-[#075C6B]"
+              >
+                官网
+              </AffiliateLink>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <NextActionBox />
+  <NoticeDisclosurePanel />
+</DocShell>

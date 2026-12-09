@@ -110,6 +110,12 @@ async function runSmokeTest() {
   const checks = [
     '/',
     '/ranking/',
+    '/ranking/overall/',
+    '/ranking/dedicated/',
+    '/ranking/backup-once/',
+    '/tier-list/',
+    '/tier-list/tier-one/',
+    '/tier-list/tier-three/',
     '/sitemap.xml',
     '/robots.txt',
     '/guides/mofa-latency-stability-2027/',
@@ -129,82 +135,79 @@ async function runSmokeTest() {
 
 async function buildStandaloneHtml() {
   ensureDistReady();
-  let html = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8');
+  const previewDir = path.join(ROOT_DIR, '.preview');
+  const assetsDir = path.join(previewDir, '_assets');
+  fs.rmSync(previewDir, { recursive: true, force: true });
+  fs.mkdirSync(assetsDir, { recursive: true });
 
-  // 内联编译后 CSS，确保直接双击 local-preview.html（file://）时样式完整还原
-  html = html.replace(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/gi, (_m, href) => {
-    const cssRel = href.replace(/^\/+/, '');
-    const cssFile = path.join(DIST_DIR, cssRel);
-    if (!fs.existsSync(cssFile)) return '';
-    const cssText = fs.readFileSync(cssFile, 'utf8');
-    return `<style>\n${cssText}\n</style>`;
-  });
+  // 合并导出编译后 CSS 与内联 SVG 图标，保障直接双击 HTML 打开时全站独立页面样式完整还原
+  const cssFiles = fs.existsSync(path.join(DIST_DIR, '_astro'))
+    ? fs
+        .readdirSync(path.join(DIST_DIR, '_astro'))
+        .filter((f) => f.endsWith('.css'))
+        .map((f) => fs.readFileSync(path.join(DIST_DIR, '_astro', f), 'utf8'))
+    : [];
+  const mergedCssPath = path.join(assetsDir, 'site.css');
+  fs.writeFileSync(mergedCssPath, cssFiles.join('\n'), 'utf8');
 
-  // 内联品牌 SVG 图标与 favicon
+  const svgUriMap = new Map();
   for (const svgRel of ['favicon.svg', 'images/mofashangwang-mark.svg']) {
     const svgFile = path.join(DIST_DIR, svgRel);
-    if (!fs.existsSync(svgFile)) continue;
-    const svgUri = `data:image/svg+xml;utf8,${encodeURIComponent(fs.readFileSync(svgFile, 'utf8'))}`;
-    html = html.replaceAll(`href="/${svgRel}"`, `href="${svgUri}"`);
-    html = html.replaceAll(`src="/${svgRel}"`, `src="${svgUri}"`);
+    if (fs.existsSync(svgFile)) {
+      svgUriMap.set(`/${svgRel}`, `data:image/svg+xml;utf8,${encodeURIComponent(fs.readFileSync(svgFile, 'utf8'))}`);
+    }
   }
 
-  // 当通过 file:// 离线直接打开单页预览时，将部分子栏目链接平滑指向页内对应锚点区块，并在顶部注入提示横幅
-  const offlineNotice = `
-  <div id="offline-preview-banner" class="border-b border-[#B5DFE6] bg-[#E9F6F8] px-4 py-2 text-center text-xs text-[#075C6B]">
-    <strong>2027魔法上网 · 本地离线预览文件</strong>（当前为单页汇总离线版；如需访问全站 82 页完整路由与站内搜索，请双击同目录 <code class="rounded bg-white px-1.5 py-0.5 font-mono font-bold">preview.bat</code> 启动本地预览服务）
-  </div>`;
-  html = html.replace(/<body\b([^>]*)>/i, `<body$1>\n${offlineNotice}`);
+  function walkDistHtml(dir) {
+    const out = [];
+    for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, item.name);
+      if (item.isDirectory()) out.push(...walkDistHtml(full));
+      else if (item.name.endsWith('.html')) out.push(full);
+    }
+    return out;
+  }
 
-  const routeMapScript = `
-  <script>
-    (function () {
-      if (window.location.protocol !== 'file:') return;
-      var routeToAnchor = {
-        '/': '#doc-hero',
-        '/ranking/': '#doc-boards',
-        '/tier-list/': '#doc-tiers',
-        '/providers/': '#doc-matrix',
-        '/database/': '#doc-matrix',
-        '/compare/': '#doc-featured',
-        '/recommend/': '#doc-ecosystem',
-        '/guides/': '#doc-ecosystem',
-        '/clients/': '#doc-ecosystem',
-        '/issues/': '#doc-ecosystem',
-        '/methodology/': '#doc-method-faq',
-        '/about/': '#doc-method-faq'
-      };
-      document.addEventListener('click', function (ev) {
-        var link = ev.target && ev.target.closest ? ev.target.closest('a[href^="/"]') : null;
-        if (!link) return;
-        var raw = link.getAttribute('href') || '';
-        if (raw.startsWith('/#')) {
-          var targetId = raw.slice(1);
-          var el = document.querySelector(targetId);
-          if (el) { ev.preventDefault(); el.scrollIntoView({ behavior: 'smooth' }); }
-          return;
-        }
-        var clean = raw.split('#')[0].split('?')[0];
-        var anchor = routeToAnchor[clean];
-        if (!anchor) {
-          if (clean.startsWith('/reviews/')) anchor = '#doc-matrix';
-          else if (clean.startsWith('/recommend/') || clean.startsWith('/guides/') || clean.startsWith('/clients/') || clean.startsWith('/issues/')) anchor = '#doc-ecosystem';
-          else if (clean.startsWith('/compare/')) anchor = '#doc-featured';
-          else anchor = '#doc-hero';
-        }
-        var dest = document.querySelector(anchor);
-        if (dest) {
-          ev.preventDefault();
-          dest.scrollIntoView({ behavior: 'smooth' });
-        }
-      });
-    })();
-  </script>`;
-  html = html.replace(/<\/body>/i, `${routeMapScript}\n</body>`);
+  const distHtmlFiles = walkDistHtml(DIST_DIR);
+  for (const srcHtmlFile of distHtmlFiles) {
+    const rel = path.relative(DIST_DIR, srcHtmlFile).replace(/\\/g, '/');
+    const outFile = rel === 'index.html' ? path.join(ROOT_DIR, 'local-preview.html') : path.join(previewDir, rel);
+    fs.mkdirSync(path.dirname(outFile), { recursive: true });
 
-  const outPath = path.join(ROOT_DIR, 'local-preview.html');
-  fs.writeFileSync(outPath, html, 'utf8');
-  console.log(`[preview] 已生成独立单文件本地预览: ${outPath} (${(html.length / 1024).toFixed(1)} KB)`);
+    const outDir = path.dirname(outFile);
+    const relCssHref = path.relative(outDir, mergedCssPath).replace(/\\/g, '/');
+    let html = fs.readFileSync(srcHtmlFile, 'utf8');
+
+    html = html.replace(/<link\b[^>]*rel="stylesheet"[^>]*href="[^"]+"[^>]*>/gi, `<link rel="stylesheet" href="${relCssHref}">`);
+    for (const [assetPath, dataUri] of svgUriMap.entries()) {
+      html = html.replaceAll(`href="${assetPath}"`, `href="${dataUri}"`);
+      html = html.replaceAll(`src="${assetPath}"`, `src="${dataUri}"`);
+    }
+
+    // 将全站所有内部 /route/ 链接指向各自真实独立 HTML 文件（非同页锚点跳转）
+    html = html.replace(/href="(\/[^"]*)"/gi, (full, target) => {
+      if (target.startsWith('/search/?q=') || target === '/sitemap.xml' || target === '/feed.xml') return full;
+      const [cleanAndQuery, hashPart] = target.split('#');
+      const [cleanPath, queryPart] = cleanAndQuery.split('?');
+      let destAbs;
+      if (cleanPath === '/' || cleanPath === '') {
+        destAbs = path.join(ROOT_DIR, 'local-preview.html');
+      } else {
+        const trimmed = cleanPath.replace(/^\/+/, '').replace(/\/+$/, '');
+        const candidate = path.join(previewDir, trimmed, 'index.html');
+        destAbs = candidate;
+      }
+      const relUrl = path.relative(outDir, destAbs).replace(/\\/g, '/');
+      const qSuffix = queryPart ? `?${queryPart}` : '';
+      const hSuffix = hashPart ? `#${hashPart}` : '';
+      return `href="${relUrl}${qSuffix}${hSuffix}"`;
+    });
+
+    fs.writeFileSync(outFile, html, 'utf8');
+  }
+
+  const rootOut = path.join(ROOT_DIR, 'local-preview.html');
+  console.log(`[preview] 已生成全站 ${distHtmlFiles.length} 页离线独立预览镜像: ${rootOut}`);
 }
 
 async function main() {

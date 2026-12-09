@@ -1,5 +1,11 @@
 import { getSiteOrigin } from './site-origin.ts';
-import { evaluatedCatalog, getComparePairs } from './evaluation-engine.ts';
+import {
+  evaluatedCatalog,
+  getBoardSlug,
+  getComparePairs,
+  getSixBoards,
+  getTierDefinitions,
+} from './evaluation-engine.ts';
 import {
   allTwentyFourArticles,
   rawTopics,
@@ -38,6 +44,18 @@ export function getAllSitemapPaths(): Array<{
     { path: '/search/', priority: '0.5', changefreq: 'weekly' },
   ];
 
+  const rankingBoardEntries = getSixBoards().map((b) => ({
+    path: `/ranking/${getBoardSlug(b.key)}/`,
+    priority: '0.9',
+    changefreq: 'daily',
+  }));
+
+  const tierEntries = getTierDefinitions().map((t) => ({
+    path: `/tier-list/${t.slug}/`,
+    priority: '0.85',
+    changefreq: 'weekly',
+  }));
+
   const topicEntries = rawTopics.map((t) => ({
     path: `/recommend/${t.slug}/`,
     priority: '0.85',
@@ -64,6 +82,8 @@ export function getAllSitemapPaths(): Array<{
 
   return [
     ...staticCore,
+    ...rankingBoardEntries,
+    ...tierEntries,
     ...topicEntries,
     ...reviewEntries,
     ...compareEntries,
